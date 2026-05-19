@@ -1,0 +1,68 @@
+[
+  {
+    "id": "yes-line",
+    "shape": "elbowed",
+    "startItem": {
+      "id": "start",
+      "snapTo": "right"
+    },
+    "endItem": {
+      "id": "decision",
+      "snapTo": "left"
+    },
+    "captions": [
+      {
+        "content": "<p>yes</p>",
+        "position": 0.5,
+        "side": "top"
+      }
+    ],
+    "points": [
+      {
+        "x": 140,
+        "y": -60
+      },
+      {
+        "x": 240,
+        "y": -60
+      }
+    ],
+    "style": {
+      "strokeColor": "#1D4ED8",
+      "strokeWidth": 3,
+      "strokeStyle": "dashed",
+      "endStrokeCap": "open_arrow"
+    }
+  },
+  {
+    "id": "done-line",
+    "shape": "curved",
+    "startItem": {
+      "id": "decision",
+      "position": {
+        "x": 1,
+        "y": 0.5
+      }
+    },
+    "endItem": {
+      "id": "end",
+      "position": {
+        "x": 0,
+        "y": 0.5
+      }
+    },
+    "captions": [
+      {
+        "content": "<p>done</p>",
+        "position": 0.5,
+        "side": "bottom"
+      }
+    ],
+    "style": {
+      "strokeColor": "#15803D",
+      "strokeWidth": 2,
+      "strokeStyle": "normal",
+      "endStrokeCap": "stealth"
+    }
+  }
+]

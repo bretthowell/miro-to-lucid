@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Migration Pipeline</title>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #4f46e5;
+            --success: #10b981;
+            --error: #ef4444;
+            --job-bg: #f1f5f9;
+            --miro: #FFD500;
+            --lucid: #2EB1FF;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg); color: var(--text-main);
+            overflow: hidden; user-select: none;
+        }
+
+        /* --- Header --- */
+        header {
+            position: fixed; top: 0; width: 100%; height: 60px;
+            background: var(--card); border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center; z-index: 100;
+            box-sizing: border-box; padding: 0 30px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+        .brand { display: flex; align-items: center; gap: 15px; font-weight: 700; font-size: 1.05rem; }
+
+        /* --- PROTOTYPE CONTROLS (DEV ONLY) --- */
+        .dev-controls { display: flex; align-items: center; gap: 10px; background: #fffbeb; padding: 6px 12px; border-radius: 6px; border: 1px dashed #f59e0b; font-size: 0.8rem; }
+        .dev-controls select { padding: 4px; border-radius: 4px; border: 1px solid #fcd34d; background: white; font-size: 0.75rem; font-weight: bold; cursor: pointer; }
+
+        /* --- Workspace & Canvas --- */
+        #viewport {
+            position: relative; width: 100%; height: 100%; margin-top: 60px;
+            overflow: hidden; cursor: grab; background-color: var(--bg);
+        }
+        #viewport:active { cursor: grabbing; }
+
+        #canvas-content {
+            position: absolute; top: 0; left: 0; width: 4000px; height: 2000px;
+            transform-origin: 0 0;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        /* SVG layer for edges */
+        #svg-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .pipe { fill: none; stroke: #cbd5e1; stroke-width: 3; stroke-linecap: round; transition: stroke 0.3s; }
+        .pipe.active { stroke: var(--success); stroke-width: 5; animation: flow 1s linear infinite; stroke-dasharray: 8 8; }
+        .pipe.error { stroke: var(--error); stroke-width: 5; stroke-dasharray: 8 8; }
+        @keyframes flow { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+
+        /* --- Viewport Controls --- */
+        .zoom-controls {
+            position: fixed; bottom: 40px; right: 30px; z-index: 90;
+            display: flex; flex-direction: column; background: white;
+            border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .zoom-btn { background: none; border: none; padding: 10px; cursor: pointer; color: var(--text-main); border-bottom: 1px solid var(--border); }
+        .zoom-btn:last-child { border-bottom: none; }
+        .zoom-btn:hover { background: var(--bg); }
+
+        /* --- DAG Nodes --- */
+        .node-panel {
+            position: absolute; width: 320px; background: var(--card);
+            border: 1px solid var(--border); border-radius: 10px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            display: flex; flex-direction: column; z-index: 10;
+            transition: border-color 0.3s, opacity 0.3s; cursor: default;
+        }
+
+        .node-job { width: 260px; background: var(--job-bg); border-style: dashed; box-shadow: none; }
+        .node-job .node-header { background: transparent; border-bottom: 1px dashed var(--border); }
+
+        .node-panel.disabled { opacity: 0.5; pointer-events: none; }
+        .node-panel.error { border-color: var(--error); }
+
+        .node-header {
+            padding: 12px 16px; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+            background: #fdfdfd; border-radius: 10px 10px 0 0;
+        }
+        .node-title { font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: 8px; margin: 0; }
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+        .icon-action { color: var(--text-muted); cursor: pointer; padding: 4px; border-radius: 4px; transition: 0.2s; }
+        .icon-action:hover { background: #e2e8f0; color: var(--text-main); }
+
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #e2e8f0; display: inline-block; }
+        .status-dot.green { background: var(--success); box-shadow: 0 0 6px var(--success); }
+        .status-dot.red { background: var(--error); box-shadow: 0 0 6px var(--error); }
+        .status-dot.pulse { background: var(--primary); box-shadow: 0 0 6px var(--primary); animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        .node-body { padding: 16px; max-height: 250px; overflow-y: auto; }
+        .empty-state { font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 20px 10px; background: rgba(255,255,255,0.5); border-radius: 6px; border: 1px dashed var(--border); }
+
+        .form-row { margin-bottom: 12px; }
+        .form-row label { display: block; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; }
+        .form-row input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; box-sizing: border-box; font-family: monospace; font-size: 0.75rem; }
+
+        .item-list { display: flex; flex-direction: column; gap: 8px; }
+        .list-item { border: 1px solid #f1f5f9; border-radius: 6px; padding: 10px; display: flex; justify-content: space-between; align-items: center; background: #fff; transition: border-color 0.2s; }
+        .list-item:hover { border-color: var(--border); }
+        .list-item.error { border-color: #fca5a5; background: #fef2f2; }
+        .item-info { display: flex; flex-direction: column; gap: 2px; }
+        .item-name { font-size: 0.85rem; font-weight: 600; }
+        .item-meta { font-size: 0.7rem; color: var(--text-muted); font-family: monospace; }
+
+        .btn-delicate { background: none; border: 1px solid transparent; color: var(--text-muted); padding: 6px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .btn-delicate:hover { background: #f1f5f9; border-color: var(--border); color: var(--primary); }
+        .btn-delicate.error { color: var(--error); }
+        .btn-delicate.error:hover { background: #fee2e2; border-color: #fca5a5; }
+
+        .btn-block { width: 100%; background: var(--primary); color: white; border: none; padding: 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-block:hover { background: #4338ca; }
+
+        .port { position: absolute; width: 10px; height: 10px; background: white; border: 2px solid var(--border); border-radius: 50%; }
+        .port.in { left: -7px; top: 50%; transform: translateY(-50%); }
+        .port.out { right: -7px; top: 50%; transform: translateY(-50%); }
+        .node-panel:not(.disabled) .port { border-color: var(--success); }
+        .node-job .port { border-color: var(--primary) !important; border-radius: 2px; }
+
+        /* --- Unified Modal System --- */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 200; justify-content: center; align-items: center; }
+        .modal-content { background: white; width: 500px; border-radius: 12px; padding: 0; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); position: relative; overflow: hidden; }
+
+        .modal-tabs { display: flex; background: #f8fafc; border-bottom: 1px solid var(--border); }
+        .modal-tab { flex: 1; padding: 15px; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: 0.2s; }
+        .modal-tab:hover { background: #f1f5f9; }
+        .modal-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: white; }
+
+        .modal-pane { display: none; padding: 30px; }
+        .modal-pane.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .modal-title { margin: 0 0 15px 0; font-size: 1.15rem; display: flex; align-items: center; gap: 10px; }
+        .modal-text { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 15px; }
+        .modal-code { background: #f1f5f9; padding: 8px 12px; border-radius: 6px; font-family: monospace; font-size: 0.75rem; margin-bottom: 20px; word-break: break-all; }
+
+        .text-link { color: var(--primary); cursor: pointer; font-weight: 600; text-decoration: underline; }
+
+        /* --- System Status Tray --- */
+        #system-tray { position: fixed; bottom: 0; left: 0; width: 100%; background: #0f172a; color: #cbd5e1; font-family: monospace; font-size: 0.75rem; border-top: 1px solid #334155; transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); transform: translateY(100%); z-index: 95; }
+        #system-tray.open { transform: translateY(0); }
+        .tray-handle { position: absolute; top: -28px; left: 30px; background: #0f172a; padding: 5px 15px; border-radius: 8px 8px 0 0; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; border: 1px solid #334155; border-bottom: none; }
+        .tray-content { height: 160px; overflow-y: auto; padding: 15px 30px; }
+        .log-entry { margin-bottom: 6px; border-left: 2px solid transparent; padding-left: 8px; }
+        .log-error { color: #f87171; border-color: #ef4444; background: rgba(239, 68, 68, 0.1); padding: 4px 8px; }
+        .log-success { color: #4ade80; border-color: #22c55e; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <svg width="20" height="20" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="var(--miro)"/><path d="M30 70L50 30L70 70H30Z" fill="black"/></svg> Miro
+            <i data-lucide="arrow-right" style="color: var(--text-muted); width: 14px;"></i>
+            <svg width="20" height="20" viewBox="0 0 100 100"><path d="M50 10L10 30L50 50L90 30L50 10Z" fill="var(--lucid)"/><path d="M10 50L50 70L90 50" stroke="var(--lucid)" stroke-width="8" fill="none"/></svg> Lucid
+        </div>
+
+        <div class="dev-controls">
+            <span>🛠️ State Prototyper:</span>
+            <select id="state-selector" onchange="setPrototypeState(this.value)">
+                <option value="welcome">1. Initial / Welcome</option>
+                <option value="ready" selected>2. Configured & Ready</option>
+                <option value="error">3. Simulate Error Condition</option>
+            </select>
+        </div>
+    </header>
+
+    <div id="viewport">
+        <div id="canvas-content">
+            <svg id="svg-canvas"></svg>
+
+            <!-- 1. Config Node -->
+            <div id="node-config" class="node-panel" style="left: 60px; top: 60px;">
+                <div class="node-header">
+                    <h3 class="node-title"><i data-lucide="settings-2" style="color:var(--text-muted); width: 18px;"></i> Source Config</h3>
+                    <div class="header-actions">
+                        <i data-lucide="help-circle" class="icon-action" style="width: 16px;" onclick="openUnifiedModal('miro')" title="OAuth Instructions"></i>
+                        <div class="status-dot green" id="dot-config" title="Ready"></div>
+                    </div>
+                </div>
+                <div class="node-body">
+                    <div class="form-row"><label>Miro Client ID</label><input type="text" value="miro_abc_123"></div>
+                    <div class="form-row"><label>Miro Client Secret</label><input type="password" value="secret_xyz"></div>
+                    <div class="form-row"><label>OAuth Auth Token</label><input type="password" value="auth_token_999"></div>
+                    <button class="btn-block" onclick="systemLog('Config saved. Validating session...', 'info')">Save & Activate Session</button>
+                </div>
+                <div class="port out"></div>
+            </div>
+
+            <!-- 2. Remote Boards -->
+            <div id="node-miro" class="node-panel" style="left: 450px; top: 160px;">
+                <div class="port in"></div>
+                <div class="node-header">
+                    <h3 class="node-title"><i data-lucide="cloud" style="color:var(--primary); width: 18px;"></i> Live Miro Boards</h3>
+                    <div class="header-actions">
+                        <i data-lucide="refresh-cw" class="icon-action" style="width: 16px;" onclick="refreshBoards(this)" title="Fetch remote boards"></i>
+                        <div class="status-dot green" id="dot-miro"></div>
+                    </div>
+                </div>
+                <div class="node-body">
+                    <div id="miro-list" class="item-list"></div>
+                </div>
+                <div class="port out"></div>
+            </div>
+
+            <!-- 3. Job Node: Acquire -->
+            <div id="node-job-acquire" class="node-panel node-job" style="left: 840px; top: 260px;">
+                <div class="port in"></div>
+                <div class="node-header">
+                    <h3 class="node-title" style="color:var(--text-muted); font-size:0.8rem; text-transform:uppercase;">Op: Acquire</h3>
+                    <div class="status-dot" id="dot-job-acquire"></div>
+                </div>
+                <div class="node-body">
+                    <div id="acquire-list" class="item-list"><div class="empty-state" style="border:none; padding:10px;">Idle</div></div>
+                </div>
+                <div class="port out"></div>
+            </div>
+
+            <!-- 4. Local Archive -->
+            <div id="node-archive" class="node-panel" style="left: 1170px; top: 360px;">
+                <div class="port in"></div>
+                <div class="node-header">
+                    <h3 class="node-title"><i data-lucide="folder-archive" style="color:var(--success); width: 18px;"></i> Source Snapshots</h3>
+                    <div class="status-dot green" id="dot-archive"></div>
+                </div>
+                <div class="node-body">
+                    <div class="item-list" id="archive-list"></div>
+                </div>
+                <div class="port out"></div>
+            </div>
+
+            <!-- 5. Job Node: Generate -->
+            <div id="node-job-generate" class="node-panel node-job" style="left: 1560px; top: 460px;">
+                <div class="port in"></div>
+                <div class="node-header">
+                    <h3 class="node-title" style="color:var(--text-muted); font-size:0.8rem; text-transform:uppercase;">Op: Generate</h3>
+                    <div class="status-dot" id="dot-job-generate"></div>
+                </div>
+                <div class="node-body">
+                    <div id="generate-list" class="item-list"><div class="empty-state" style="border:none; padding:10px;">Idle</div></div>
+                </div>
+                <div class="port out"></div>
+            </div>
+
+            <!-- 6. Generated Packages -->
+            <div id="node-package" class="node-panel" style="left: 1890px; top: 560px;">
+                <div class="port in"></div>
+                <div class="node-header">
+                    <h3 class="node-title"><i data-lucide="package" style="width: 18px;"></i> Generated Packages</h3>
+                    <div class="status-dot" id="dot-package"></div>
+                </div>
+                <div class="node-body">
+                    <div class="item-list" id="package-list"><div class="empty-state">Awaiting translation engine output.</div></div>
+                </div>
+                <div class="port out"></div>
+            </div>
+
+            <!-- 7. Lucid Destination -->
+            <div id="node-upload" class="node-panel" style="left: 2280px; top: 660px;">
+                <div class="port in"></div>
+                <div class="node-header">
+                    <h3 class="node-title"><i data-lucide="upload-cloud" style="width: 18px; color:var(--lucid);"></i> Lucid Destination</h3>
+                    <div class="header-actions">
+                        <i data-lucide="help-circle" class="icon-action" style="width: 16px;" onclick="openUnifiedModal('lucid')" title="OAuth Instructions"></i>
+                        <div class="status-dot" id="dot-upload"></div>
+                    </div>
+                </div>
+                <div class="node-body">
+                    <div class="form-row"><label>Lucid Client ID</label><input type="text" placeholder="Developer ID"></div>
+                    <div class="form-row"><label>Lucid Client Secret</label><input type="password" placeholder="OAuth Secret"></div>
+                    <hr style="border:0; border-top:1px solid var(--border); margin: 20px 0;">
+                    <div style="font-size:0.7rem; font-weight:700; color:var(--text-muted); margin-bottom:8px; text-transform:uppercase;">Upload Queue</div>
+                    <div class="item-list" id="upload-list"><div class="empty-state">No packages ready for upload.</div></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="zoom-controls">
+        <button class="zoom-btn" onclick="adjustZoom(0.1)" title="Zoom In"><i data-lucide="zoom-in" style="width:18px;"></i></button>
+        <button class="zoom-btn" onclick="autoFitCanvas()" title="Fit to Screen"><i data-lucide="maximize" style="width:18px;"></i></button>
+        <button class="zoom-btn" onclick="adjustZoom(-0.1)" title="Zoom Out"><i data-lucide="zoom-out" style="width:18px;"></i></button>
+    </div>
+
+    <!-- System Status Tray -->
+    <div id="system-tray">
+        <div class="tray-handle" onclick="toggleTray()"><i data-lucide="terminal" style="width:14px;"></i> SYSTEM STATUS</div>
+        <div class="tray-content" id="tray-logs">
+            <div class="log-entry">[SYS] Interface initialized. Waiting for DAG render.</div>
+        </div>
+    </div>
+
+    <!-- Unified Modal System -->
+    <div id="unified-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-tabs">
+                <div class="modal-tab" id="tab-welcome" onclick="switchModalPane('welcome')">Welcome</div>
+                <div class="modal-tab" id="tab-miro" onclick="switchModalPane('miro')">Miro Auth</div>
+                <div class="modal-tab" id="tab-lucid" onclick="switchModalPane('lucid')">Lucid Auth</div>
+            </div>
+
+            <div id="pane-welcome" class="modal-pane">
+                <h3 class="modal-title">Workspace Migration Pipeline</h3>
+                <p class="modal-text">This utility allows you to securely translate and migrate your boards locally. Data never leaves your machine during processing.</p>
+                <p class="modal-text">To guarantee security, you must provide your own Developer OAuth credentials. Please configure your <span class="text-link" onclick="switchModalPane('miro')">Miro Developer App</span> and your <span class="text-link" onclick="switchModalPane('lucid')">Lucid OAuth Client</span> before starting.</p>
+                <button class="btn-block" onclick="closeUnifiedModal()">Get Started</button>
+            </div>
+
+            <div id="pane-miro" class="modal-pane">
+                <h3 class="modal-title"><svg width="20" height="20" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="var(--miro)"/><path d="M30 70L50 30L70 70H30Z" fill="black"/></svg> Miro Configuration</h3>
+                <p class="modal-text">Create an app in your Miro Developer settings. You will need your <code>Client ID</code>, <code>Secret</code>, and an <code>Auth Token</code> with the <code>boards:read</code> scope enabled.</p>
+                <strong style="font-size:0.8rem; color: var(--text-main)">Critical: Callback URI</strong>
+                <p class="modal-text" style="margin-top:4px;">Whitelist the exact localhost URI. Do not use 127.0.0.1.</p>
+                <div class="modal-code">http://localhost:8000/auth/miro/callback</div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <a href="#" style="font-size:0.85rem; color:var(--text-muted);">Open Miro Developer docs ↗</a>
+                    <button class="btn-block" style="width:auto; padding: 8px 16px; background:#e2e8f0; color:#0f172a;" onclick="closeUnifiedModal()">Close</button>
+                </div>
+            </div>
+
+            <div id="pane-lucid" class="modal-pane">
+                <h3 class="modal-title"><svg width="20" height="20" viewBox="0 0 100 100"><path d="M50 10L10 30L50 50L90 30L50 10Z" fill="var(--lucid)"/><path d="M10 50L50 70L90 50" stroke="var(--lucid)" stroke-width="8" fill="none"/></svg> Lucid Configuration</h3>
+                <p class="modal-text">Create an OAuth 2.0 Client in Lucid to gather your Client ID and Secret for the final upload stage. Ensure it has write permissions.</p>
+                <strong style="font-size:0.8rem; color: var(--text-main)">Critical: Callback URI</strong>
+                <p class="modal-text" style="margin-top:4px;">Whitelist the exact localhost URI in your Lucid App settings.</p>
+                <div class="modal-code">http://localhost:8000/auth/lucid/callback</div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <a href="#" style="font-size:0.85rem; color:var(--text-muted);">Open Lucid Developer docs ↗</a>
+                    <button class="btn-block" style="width:auto; padding: 8px 16px; background:#e2e8f0; color:#0f172a;" onclick="closeUnifiedModal()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // --- Edge Drawing ---
+        const logicalEdges = [
+            { from: 'node-config', to: 'node-miro' },
+            { from: 'node-miro', to: 'node-job-acquire' },
+            { from: 'node-job-acquire', to: 'node-archive' },
+            { from: 'node-archive', to: 'node-job-generate' },
+            { from: 'node-job-generate', to: 'node-package' },
+            { from: 'node-package', to: 'node-upload' }
+        ];
+
+        function drawEdges() {
+            const svg = document.getElementById('svg-canvas');
+            svg.innerHTML = '';
+            logicalEdges.forEach(edge => {
+                const elFrom = document.getElementById(edge.from);
+                const elTo = document.getElementById(edge.to);
+                if(!elFrom || !elTo) return;
+                const startX = elFrom.offsetLeft + elFrom.offsetWidth;
+                const startY = elFrom.offsetTop + (elFrom.offsetHeight / 2);
+                const endX = elTo.offsetLeft;
+                const endY = elTo.offsetTop + (elTo.offsetHeight / 2);
+                const d = `M ${startX} ${startY} C ${startX + 80} ${startY}, ${endX - 80} ${endY}, ${endX} ${endY}`;
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', d); path.setAttribute('class', 'pipe'); path.setAttribute('id', `edge-${edge.from}-${edge.to}`);
+                svg.appendChild(path);
+            });
+        }
+        window.addEventListener('load', drawEdges);
+        window.addEventListener('resize', drawEdges);
+
+        // --- Viewport Auto-Fit & Pan/Zoom ---
+        let scale = 1; let pointX = 0; let pointY = 0; let panning = false; let startX = 0; let startY = 0;
+        const viewport = document.getElementById('viewport');
+        const canvas = document.getElementById('canvas-content');
+
+        function setTransform() { canvas.style.transform = `translate(${pointX}px, ${pointY}px) scale(${scale})`; }
+
+        function autoFitCanvas() {
+            const dagWidth = 2700; const dagHeight = 1000;
+            const viewWidth = viewport.clientWidth; const viewHeight = viewport.clientHeight;
+            scale = Math.min(viewWidth / dagWidth, viewHeight / dagHeight) * 0.95;
+            scale = Math.min(Math.max(0.3, scale), 1.2);
+            pointX = 20;
+            pointY = (viewHeight - (dagHeight * scale)) / 2;
+            setTransform();
+        }
+
+        window.addEventListener('load', () => setTimeout(autoFitCanvas, 100));
+        window.addEventListener('resize', autoFitCanvas);
+
+        viewport.onmousedown = function(e) { if(e.target.closest('.node-panel') || e.target.closest('.tray-handle')) return; e.preventDefault(); startX = e.clientX - pointX; startY = e.clientY - pointY; panning = true; }
+        window.onmouseup = function() { panning = false; }
+        viewport.onmousemove = function(e) { if (!panning) return; pointX = e.clientX - startX; pointY = e.clientY - startY; setTransform(); }
+        viewport.onwheel = function(e) {
+            if(e.target.closest('.node-body') || e.target.closest('.tray-content')) return;
+            e.preventDefault();
+            const xs = (e.clientX - pointX) / scale; const ys = (e.clientY - pointY) / scale;
+            (e.deltaY > 0) ? (scale *= 0.95) : (scale /= 0.95);
+            scale = Math.min(Math.max(0.2, scale), 1.5);
+            pointX = e.clientX - xs * scale; pointY = e.clientY - ys * scale;
+            setTransform();
+        }
+        function adjustZoom(amt) { scale = Math.min(Math.max(0.2, scale + amt), 1.5); setTransform(); }
+
+        // --- System Tray & Logging ---
+        function toggleTray(forceOpen = false) {
+            const tray = document.getElementById('system-tray');
+            if(forceOpen) tray.classList.add('open');
+            else tray.classList.toggle('open');
+        }
+        function systemLog(msg, type = 'info') {
+            const logs = document.getElementById('tray-logs');
+            const time = new Date().toLocaleTimeString([], {hour12:false});
+            let typeClass = type === 'error' ? 'log-error' : type === 'success' ? 'log-success' : '';
+            logs.insertAdjacentHTML('afterbegin', `<div class="log-entry ${typeClass}">[${time}] ${msg}</div>`);
+        }
+
+        // --- Unified Modal Logic ---
+        function openUnifiedModal(tabId) {
+            document.getElementById('unified-modal').style.display = 'flex';
+            switchModalPane(tabId);
+        }
+        function closeUnifiedModal() { document.getElementById('unified-modal').style.display = 'none'; }
+
+        function switchModalPane(tabId) {
+            document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.modal-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            document.getElementById('pane-' + tabId).classList.add('active');
+        }
+
+        // --- PROTOTYPER LOGIC (State orchestration) ---
+        let SIMULATE_ERROR = false;
+
+        function setPrototypeState(state) {
+            systemLog(`Developer switched prototype state to: ${state.toUpperCase()}`);
+            SIMULATE_ERROR = (state === 'error');
+
+            if(state === 'welcome') {
+                document.getElementById('miro-list').innerHTML = `<div class="empty-state">No connection.<br>Save credentials to fetch boards.</div>`;
+                document.getElementById('archive-list').innerHTML = '';
+                document.getElementById('node-miro').classList.add('disabled');
+                openUnifiedModal('welcome');
+            }
+            else if(state === 'ready' || state === 'error') {
+                closeUnifiedModal();
+                document.getElementById('node-miro').classList.remove('disabled');
+
+                document.getElementById('miro-list').innerHTML = `
+                    <div class="list-item">
+                        <div class="item-info"><span class="item-name">Corporate Strategy</span><span class="item-meta">Live • admin@</span></div>
+                        <button class="btn-delicate" title="Download Snapshot" onclick="runJob('miro', 'job-acquire', 'archive', this, 'Corporate_Strategy', 'Downloading...')"><i data-lucide="download" style="width:16px;"></i></button>
+                    </div>`;
+                document.getElementById('archive-list').innerHTML = `
+                    <div class="list-item">
+                        <div class="item-info"><span class="item-name">Architecture_Cache.json</span><span class="item-meta">Acct: dev@</span></div>
+                        <button class="btn-delicate" title="Generate Package" onclick="runJob('archive', 'job-generate', 'package', this, 'Architecture_Cache', 'Translating...')"><i data-lucide="cpu" style="width:16px;"></i></button>
+                    </div>`;
+                lucide.createIcons();
+            }
+        }
+
+        window.addEventListener('load', () => setPrototypeState('ready'));
+
+        // --- Unified Job Runner (With Error Recovery) ---
+        function runJob(sourceId, jobId, targetId, btnEl, itemName, jobLabel) {
+            systemLog(`Initiating Job: ${jobId} for Artifact: ${itemName}`);
+
+            btnEl.innerHTML = `<i data-lucide="loader" style="width:16px; animation: spin 2s linear infinite;"></i>`;
+            btnEl.disabled = true;
+
+            const edgeIn = document.getElementById(`edge-node-${sourceId}-node-${jobId}`);
+            const edgeOut = document.getElementById(`edge-node-${jobId}-node-${targetId}`);
+            const jobList = document.getElementById(`${jobId.split('-')[1]}-list`);
+            const jobNode = document.getElementById(`node-${jobId}`);
+
+            edgeIn.classList.add('active');
+            document.getElementById(`dot-${jobId}`).classList.add('pulse');
+            jobList.innerHTML = `<div class="list-item"><div class="item-info"><span class="item-name">${itemName}</span><span class="item-meta" style="color:var(--primary)">${jobLabel}</span></div><i data-lucide="loader" style="width:16px; color:var(--primary); animation: spin 2s linear infinite;"></i></div>`;
+            lucide.createIcons();
+
+            setTimeout(() => {
+                edgeIn.classList.remove('active');
+
+                // --- SIMULATE ERROR ---
+                if (SIMULATE_ERROR) {
+                    systemLog(`Job Failed: ${jobId} encountered ERR_SCHEMA_MISMATCH.`, 'error');
+                    systemLog(`[TRACE] Schema validation failed at root.board.widgets[42]. Expected 'type' string, got null.`, 'error');
+
+                    toggleTray(true); // Auto-open tray to show errors
+
+                    edgeIn.classList.add('error');
+                    jobNode.classList.add('error');
+
+                    // The job node lists the error with actionable recovery
+                    jobList.innerHTML = `
+                        <div class="list-item error">
+                            <div class="item-info"><span class="item-name" style="color:var(--error)">Translation Failed</span><span class="item-meta">ERR_SCHEMA_MISMATCH</span></div>
+                            <div style="display:flex; gap: 4px;">
+                                <button class="btn-delicate error" title="View Logs" onclick="toggleTray(true)"><i data-lucide="terminal" style="width:16px;"></i></button>
+                                <button class="btn-delicate error" title="Dismiss Error" onclick="clearErrorState('${sourceId}', '${jobId}', this)"><i data-lucide="x" style="width:16px;"></i></button>
+                            </div>
+                        </div>`;
+
+                    // Reset original button
+                    btnEl.disabled = false;
+                    btnEl.classList.add('error');
+                    btnEl.innerHTML = `<i data-lucide="rotate-cw" style="width:16px;"></i>`;
+                    btnEl.title = "Retry Job";
+                    document.getElementById(`dot-${jobId}`).className = 'status-dot red';
+                    lucide.createIcons();
+
+                    document.getElementById('state-selector').value = 'ready'; SIMULATE_ERROR = false;
+                    return;
+                }
+
+                // --- SUCCESS ---
+                systemLog(`Job Success: ${jobId}`, 'success');
+                edgeOut.classList.add('active');
+                jobList.innerHTML = `<div class="empty-state" style="border:none; padding:10px;">Idle</div>`;
+                document.getElementById(`dot-${jobId}`).className = 'status-dot';
+
+                setTimeout(() => {
+                    edgeOut.classList.remove('active');
+                    btnEl.innerHTML = `<i data-lucide="check" style="width:16px;"></i>`;
+                    injectArtifact(targetId, itemName);
+                }, 1000);
+            }, 1500);
+        }
+
+        // Clear error visually so graph isn't stuck red
+        function clearErrorState(sourceId, jobId, dismissBtnEl) {
+            document.getElementById(`edge-node-${sourceId}-node-${jobId}`).classList.remove('error');
+            document.getElementById(`node-${jobId}`).classList.remove('error');
+            document.getElementById(`dot-${jobId}`).className = 'status-dot';
+            dismissBtnEl.parentElement.parentElement.remove(); // Remove error item
+            const jobList = document.getElementById(`${jobId.split('-')[1]}-list`);
+            if(jobList.innerHTML.trim() === '') jobList.innerHTML = `<div class="empty-state" style="border:none; padding:10px;">Idle</div>`;
+            systemLog(`Cleared error state on ${jobId}.`, 'info');
+        }
+
+        function injectArtifact(target, baseName) {
+            const list = document.getElementById(`${target}-list`);
+            if(list.innerHTML.includes('empty-state')) list.innerHTML = '';
+            const time = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+            if(target === 'archive') {
+                list.insertAdjacentHTML('afterbegin', `
+                <div class="list-item">
+                    <div class="item-info"><span class="item-name">${baseName}_Cache.json</span><span class="item-meta">Acct: dev@ • ${time}</span></div>
+                    <button class="btn-delicate" title="Generate Package" onclick="runJob('archive', 'job-generate', 'package', this, '${baseName}_Cache', 'Translating...')"><i data-lucide="cpu" style="width:16px;"></i></button>
+                </div>`);
+            } else if (target === 'package') {
+                list.insertAdjacentHTML('afterbegin', `
+                <div class="list-item">
+                    <div class="item-info"><span class="item-name">${baseName}_Translated.lucid</span><span class="item-meta">Validated • ${time}</span></div>
+                    <button class="btn-delicate" title="Ready for Upload"><i data-lucide="check-circle" style="width:16px; color:var(--success);"></i></button>
+                </div>`);
+            }
+            lucide.createIcons();
+            systemLog(`Artifact appended to ${target.toUpperCase()} node.`, 'success');
+        }
+
+    </script>
+    <style>@keyframes spin { 100% { transform: rotate(360deg); } }</style>
+</body>
+</html>

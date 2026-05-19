@@ -1,0 +1,65 @@
+[
+  {
+    "id": "start",
+    "type": "shape",
+    "position": {
+      "x": 0,
+      "y": 0,
+      "origin": "center"
+    },
+    "geometry": {
+      "width": 120,
+      "height": 80
+    },
+    "data": {
+      "content": "<p>Start</p>",
+      "shape": "rectangle"
+    },
+    "style": {
+      "fillColor": "#DCEAFE",
+      "borderColor": "#1D4ED8"
+    }
+  },
+  {
+    "id": "decision",
+    "type": "shape",
+    "position": {
+      "x": 300,
+      "y": 0,
+      "origin": "center"
+    },
+    "geometry": {
+      "width": 120,
+      "height": 120
+    },
+    "data": {
+      "content": "<p>Continue?</p>",
+      "shape": "diamond"
+    },
+    "style": {
+      "fillColor": "#FEF3C7",
+      "borderColor": "#B45309"
+    }
+  },
+  {
+    "id": "end",
+    "type": "shape",
+    "position": {
+      "x": 600,
+      "y": 0,
+      "origin": "center"
+    },
+    "geometry": {
+      "width": 120,
+      "height": 80
+    },
+    "data": {
+      "content": "<p>End</p>",
+      "shape": "round_rectangle"
+    },
+    "style": {
+      "fillColor": "#DCFCE7",
+      "borderColor": "#15803D"
+    }
+  }
+]

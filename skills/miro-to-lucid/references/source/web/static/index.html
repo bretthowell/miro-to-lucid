@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Visual Migration Pipeline</title>
+    <link rel="stylesheet" href="/styles.css?v=20260520c">
+  </head>
+  <body>
+    <svg aria-hidden="true" class="icon-sprite">
+      <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="m10.3 4.3-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-2.7l-8-14a2 2 0 0 0-3.4 0Z"></path></symbol>
+      <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+      <symbol id="icon-cloud" viewBox="0 0 24 24"><path d="M17.5 19H8a5 5 0 1 1 .7-9.9A6.2 6.2 0 0 1 20 12.3 3.5 3.5 0 0 1 17.5 19Z"></path></symbol>
+      <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></symbol>
+      <symbol id="icon-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"></rect><path d="M9 2v4"></path><path d="M15 2v4"></path><path d="M9 18v4"></path><path d="M15 18v4"></path><path d="M2 9h4"></path><path d="M2 15h4"></path><path d="M18 9h4"></path><path d="M18 15h4"></path></symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></symbol>
+      <symbol id="icon-external" viewBox="0 0 24 24"><path d="M15 3h6v6"></path><path d="m10 14 11-11"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></symbol>
+      <symbol id="icon-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path><path d="M14 2v6h6"></path></symbol>
+      <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path></symbol>
+      <symbol id="icon-help" viewBox="0 0 24 24"><path d="M9.1 9a3 3 0 1 1 5.8 1c-.9 1.5-2.9 1.2-2.9 3"></path><path d="M12 17h.01"></path><circle cx="12" cy="12" r="10"></circle></symbol>
+      <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"></path><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.1-1.1"></path></symbol>
+      <symbol id="icon-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-9 9"></path><path d="M3 12a9 9 0 0 1 9-9"></path></symbol>
+      <symbol id="icon-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M16 3h3a2 2 0 0 1 2 2v3"></path><path d="M8 21H5a2 2 0 0 1-2-2v-3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></symbol>
+      <symbol id="icon-package" viewBox="0 0 24 24"><path d="m21 8-9-5-9 5 9 5 9-5Z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path></symbol>
+      <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 15 6.7L21 16"></path><path d="M16 16h5v5"></path></symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"></path><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1A2 2 0 1 1 4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L4.2 7A2 2 0 1 1 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1A2 2 0 1 1 19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"></path></symbol>
+      <symbol id="icon-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6"></path><path d="M12 19h8"></path></symbol>
+      <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M20 16.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5"></path></symbol>
+      <symbol id="icon-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path><path d="M11 8v6"></path><path d="M8 11h6"></path></symbol>
+      <symbol id="icon-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path><path d="M8 11h6"></path></symbol>
+    </svg>
+
+    <header>
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="20" fill="var(--miro)"></rect><path d="M30 70 50 30 70 70H30Z" fill="black"></path></svg>
+        <span>Miro</span>
+        <svg class="brand-arrow"><use href="#icon-arrow-right"></use></svg>
+        <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 10 10 30l40 20 40-20L50 10Z" fill="var(--lucid)"></path><path d="M10 50 50 70 90 50" stroke="var(--lucid)" stroke-width="8" fill="none"></path></svg>
+        <span>Lucid</span>
+      </div>
+      <div class="header-status">
+        <button id="refresh-state" class="btn-delicate" type="button" title="Refresh state" aria-label="Refresh state"><svg><use href="#icon-refresh"></use></svg></button>
+        <button id="open-welcome" class="btn-delicate" type="button" title="Open migration overview" aria-label="Open migration overview"><svg><use href="#icon-help"></use></svg></button>
+        <button id="engine-pill" class="engine-pill" type="button" title="Open local engine status" aria-label="Open local engine status">
+          <span class="status-dot pulse"></span><span id="engine-label">Connecting</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="viewport">
+      <div id="canvas-content">
+        <svg id="svg-canvas"></svg>
+
+        <div id="node-config" class="node-panel" style="left: 450px; top: 40px;">
+          <div class="node-header">
+            <h3 class="node-title"><svg><use href="#icon-settings"></use></svg> Source Config</h3>
+            <div class="header-actions">
+              <button class="icon-action" type="button" data-modal-tab="miro" title="Miro OAuth instructions" aria-label="Miro OAuth instructions"><svg><use href="#icon-help"></use></svg></button>
+              <div class="status-dot" id="dot-config" title="Checking"></div>
+            </div>
+          </div>
+          <div class="node-body">
+            <form id="config-form">
+              <div class="form-row">
+                <label for="miro-client-id">Miro Client ID</label>
+                <input id="miro-client-id" name="miro_client_id" autocomplete="off" placeholder="Keep saved value">
+                <span id="miro-client-id-mask" class="field-hint">Checking</span>
+              </div>
+              <div class="form-row">
+                <label for="miro-client-secret">Miro Client Secret</label>
+                <input id="miro-client-secret" name="miro_client_secret" type="password" autocomplete="off" placeholder="Keep saved value">
+                <span id="miro-client-secret-mask" class="field-hint">Checking</span>
+              </div>
+              <div class="form-row callback-row">
+                <label>Miro Callback URI</label>
+                <code id="miro-callback">Loading...</code>
+                <button class="btn-delicate" type="button" data-copy-target="miro-callback" title="Copy Miro callback" aria-label="Copy Miro callback"><svg><use href="#icon-copy"></use></svg></button>
+              </div>
+              <button id="save-config" class="btn-block" type="button">Save &amp; Recheck</button>
+              <button id="connect-miro" class="btn-block btn-secondary" type="button">Connect Miro</button>
+            </form>
+          </div>
+          <div class="port bottom"></div>
+        </div>
+
+        <div id="node-miro" class="node-panel resizable-list" style="left: 450px; top: 420px;">
+          <div class="port top"></div>
+          <div class="node-header">
+            <h3 class="node-title"><svg><use href="#icon-cloud"></use></svg> Live Miro Boards</h3>
+            <div class="header-actions">
+              <button class="sort-button" type="button" data-sort-panel="boards" aria-label="Toggle board sort">Newest first</button>
+              <button class="list-control" type="button" data-select-all="boards">All</button>
+              <button class="list-control danger" type="button" data-remove-selected="boards">Remove</button>
+              <button id="load-boards" class="icon-action" type="button" title="Fetch remote boards" aria-label="Fetch remote boards"><svg><use href="#icon-refresh"></use></svg></button>
+              <div class="status-dot" id="dot-miro"></div>
+            </div>
+          </div>
+          <div class="node-body">
+            <div id="miro-list" class="item-list"><div class="empty-state">Connect Miro, then fetch boards.</div></div>
+            <form id="manual-acquire-form" class="mini-form">
+              <input name="board_id" placeholder="Board ID">
+              <input name="board_name" placeholder="Optional name">
+              <button class="btn-block" type="submit">Acquire by ID</button>
+            </form>
+          </div>
+          <div class="port out"></div>
+        </div>
+
+        <div id="node-job-acquire" class="node-panel node-job" style="left: 840px; top: 465px;">
+          <div class="port in"></div>
+          <div class="node-header">
+            <h3 class="node-title">Op: Acquire</h3>
+            <div class="header-actions">
+              <button class="list-control" type="button" data-clear-jobs="acquire">Clear</button>
+              <div class="status-dot" id="dot-job-acquire"></div>
+            </div>
+          </div>
+          <div class="node-body">
+            <div id="acquire-list" class="item-list"><div class="empty-state idle">Idle</div></div>
+          </div>
+          <div class="port out"></div>
+        </div>
+
+        <div id="node-archive" class="node-panel resizable-list" style="left: 1170px; top: 420px;">
+          <div class="port in"></div>
+          <div class="node-header">
+            <h3 class="node-title"><svg><use href="#icon-folder"></use></svg> Source Snapshots</h3>
+            <div class="header-actions">
+              <button class="sort-button" type="button" data-sort-panel="snapshots" aria-label="Toggle snapshot sort">Newest first</button>
+              <button class="list-control" type="button" data-select-all="snapshots">All</button>
+              <button class="list-control danger" type="button" data-remove-selected="snapshots">Remove</button>
+              <div class="status-dot" id="dot-archive"></div>
+            </div>
+          </div>
+          <div class="node-body">
+            <div id="archive-list" class="item-list"><div class="empty-state">No cached snapshots yet.</div></div>
+          </div>
+          <div class="port out"></div>
+        </div>
+
+        <div id="node-job-generate" class="node-panel node-job" style="left: 1560px; top: 465px;">
+          <div class="port in"></div>
+          <div class="node-header">
+            <h3 class="node-title">Op: Generate</h3>
+            <div class="header-actions">
+              <button class="list-control" type="button" data-clear-jobs="generate">Clear</button>
+              <div class="status-dot" id="dot-job-generate"></div>
+            </div>
+          </div>
+          <div class="node-body">
+            <div id="generate-list" class="item-list"><div class="empty-state idle">Idle</div></div>
+          </div>
+          <div class="port out"></div>
+        </div>
+
+        <div id="node-package" class="node-panel resizable-list" style="left: 1890px; top: 420px;">
+          <div class="port in"></div>
+          <div class="node-header">
+            <h3 class="node-title"><svg><use href="#icon-package"></use></svg> Generated Packages</h3>
+            <div class="header-actions">
+              <button class="sort-button" type="button" data-sort-panel="packages" aria-label="Toggle package sort">Newest first</button>
+              <button class="list-control" type="button" data-select-all="packages">All</button>
+              <button class="list-control danger" type="button" data-remove-selected="packages">Remove</button>
+              <div class="status-dot" id="dot-package"></div>
+            </div>
+          </div>
+          <div class="node-body">
+            <div id="package-list" class="item-list"><div class="empty-state">Awaiting translation engine output.</div></div>
+          </div>
+          <div class="port out"></div>
+        </div>
+
+        <div id="node-job-upload" class="node-panel node-job" style="left: 2280px; top: 465px;">
+          <div class="port in"></div>
+          <div class="node-header">
+            <h3 class="node-title">Op: Upload</h3>
+            <div class="header-actions">
+              <button class="list-control" type="button" data-clear-jobs="upload">Clear</button>
+              <div class="status-dot" id="dot-job-upload"></div>
+            </div>
+          </div>
+          <div class="node-body">
+            <div id="upload-job-list" class="item-list"><div class="empty-state idle">Idle</div></div>
+          </div>
+          <div class="port out"></div>
+        </div>
+
+        <div id="node-lucid-config" class="node-panel" style="left: 2610px; top: 40px;">
+          <div class="node-header">
+            <h3 class="node-title"><svg><use href="#icon-upload"></use></svg> Lucid Destination</h3>
+            <div class="header-actions">
+              <button class="icon-action" type="button" data-modal-tab="lucid" title="Lucid OAuth instructions" aria-label="Lucid OAuth instructions"><svg><use href="#icon-help"></use></svg></button>
+              <div class="status-dot" id="dot-lucid-config"></div>
+            </div>
+          </div>
+          <div class="node-body">
+            <form id="lucid-form">
+              <div class="form-row">
+                <label for="lucid-client-id">Lucid Client ID</label>
+                <input id="lucid-client-id" name="lucid_client_id" autocomplete="off" placeholder="Keep saved value">
+                <span id="lucid-client-id-mask" class="field-hint">Checking</span>
+              </div>
+              <div class="form-row">
+                <label for="lucid-client-secret">Lucid Client Secret</label>
+                <input id="lucid-client-secret" name="lucid_client_secret" type="password" autocomplete="off" placeholder="Keep saved value">
+                <span id="lucid-client-secret-mask" class="field-hint">Checking</span>
+              </div>
+              <div class="form-row callback-row">
+                <label>Lucid Callback URI</label>
+                <code id="lucid-callback">Loading...</code>
+                <button class="btn-delicate" type="button" data-copy-target="lucid-callback" title="Copy Lucid callback" aria-label="Copy Lucid callback"><svg><use href="#icon-copy"></use></svg></button>
+              </div>
+              <button id="save-lucid-config" class="btn-block" type="button">Save &amp; Recheck</button>
+              <button id="connect-lucid" class="btn-block btn-secondary" type="button">Connect Lucid</button>
+            </form>
+          </div>
+          <div class="port bottom"></div>
+        </div>
+
+        <div id="node-lucid-charts" class="node-panel resizable-list" style="left: 2610px; top: 420px;">
+          <div class="port in"></div>
+          <div class="port top"></div>
+          <div class="node-header">
+            <h3 class="node-title"><svg><use href="#icon-link"></use></svg> Live Lucid Charts</h3>
+            <div class="header-actions">
+              <button class="sort-button" type="button" data-sort-panel="lucid" aria-label="Toggle Lucid chart sort">Newest first</button>
+              <button class="list-control" type="button" data-select-all="lucid">All</button>
+              <button class="list-control danger" type="button" data-remove-selected="lucid">Remove</button>
+              <div class="status-dot" id="dot-lucid-charts"></div>
+            </div>
+          </div>
+          <div class="node-body">
+            <div id="lucid-list" class="item-list"><div class="empty-state">No Lucid uploads recorded.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="disconnected-banner" class="disconnected-banner" hidden>
+      <svg><use href="#icon-alert"></use></svg>
+      <span>Connection to local engine lost. Restart the server, then this page will reconnect.</span>
+    </div>
+
+    <div class="zoom-controls">
+      <button class="zoom-btn" id="zoom-in" type="button" title="Zoom In" aria-label="Zoom In"><svg><use href="#icon-zoom-in"></use></svg></button>
+      <button class="zoom-btn" id="zoom-fit" type="button" title="Fit to Screen" aria-label="Fit to Screen"><svg><use href="#icon-maximize"></use></svg></button>
+      <button class="zoom-btn" id="zoom-out" type="button" title="Zoom Out" aria-label="Zoom Out"><svg><use href="#icon-zoom-out"></use></svg></button>
+    </div>
+
+    <div id="system-tray">
+      <button class="tray-handle" id="tray-toggle" type="button"><svg><use href="#icon-terminal"></use></svg> SYSTEM STATUS</button>
+      <div class="tray-content" id="tray-logs">
+        <div class="log-entry">[SYS] Interface initialized. Waiting for state.</div>
+      </div>
+    </div>
+
+    <div id="unified-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-content">
+        <div class="modal-tabs">
+          <button class="modal-tab active" id="tab-welcome" type="button" data-pane="welcome">Welcome</button>
+          <button class="modal-tab" id="tab-miro" type="button" data-pane="miro">Miro Auth</button>
+          <button class="modal-tab" id="tab-lucid" type="button" data-pane="lucid">Lucid Auth</button>
+          <button class="modal-tab" id="tab-system" type="button" data-pane="system">System</button>
+          <button class="modal-close" id="modal-close" type="button" aria-label="Close">x</button>
+        </div>
+        <div id="pane-welcome" class="modal-pane active">
+          <div class="modal-brand">
+            <svg class="modal-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="20" fill="var(--miro)"></rect><path d="M30 70 50 30 70 70H30Z" fill="black"></path></svg>
+            <span>Miro</span>
+            <svg class="modal-brand-arrow"><use href="#icon-arrow-right"></use></svg>
+            <svg class="modal-logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 10 10 30l40 20 40-20L50 10Z" fill="var(--lucid)"></path><path d="M10 50 50 70 90 50" stroke="var(--lucid)" stroke-width="8" fill="none"></path></svg>
+            <span>Lucid</span>
+          </div>
+          <h3 class="modal-title" id="modal-title">Workspace Migration Pipeline</h3>
+          <p class="modal-text">Move selected Miro boards into Lucid through a local migration engine on this Mac. The engine saves each source snapshot, generates local Lucid packages, and uploads to Lucid only when you choose that final action.</p>
+          <div class="welcome-cta">
+            <strong>Start with app credentials.</strong>
+            <p>Follow the Miro Developer App and Lucid Developer App instructions first so this local tool can connect to both services.</p>
+            <div class="cta-actions">
+              <button class="btn-block" type="button" data-modal-tab="miro">Miro Developer App</button>
+              <button class="btn-block btn-secondary" type="button" data-modal-tab="lucid">Lucid Developer App</button>
+            </div>
+          </div>
+          <p class="modal-text">After both are connected, follow the blue action button in each workflow column.</p>
+          <p class="notice-footnote">Independent local utility; no affiliation, sponsorship, license, endorsement, or approval by Miro, Lucid, or Lucidchart is implied. Use of provider credentials and authorized accounts remains subject to those providers' terms and your access rights. The full source is available for your trusted agent to inspect, verify, or review against your organization's policies before use.</p>
+        </div>
+        <div id="pane-miro" class="modal-pane">
+          <h3 class="modal-title"><svg class="logo-inline" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="var(--miro)"></rect><path d="M30 70 50 30 70 70H30Z" fill="black"></path></svg> Miro Configuration</h3>
+          <p class="modal-text">Create a Miro app with board read access. Whitelist the exact callback URI shown by the local server.</p>
+          <strong>Critical: Callback URI</strong>
+          <div class="modal-code" id="miro-callback-modal">Loading...</div>
+          <a class="text-link" href="https://developers.miro.com/docs/getting-started-with-oauth" target="_blank" rel="noreferrer">Open Miro Developer docs</a>
+          <div id="miro-oauth-result" class="oauth-result">No pending Miro OAuth session.</div>
+        </div>
+        <div id="pane-lucid" class="modal-pane">
+          <h3 class="modal-title"><svg class="logo-inline" viewBox="0 0 100 100"><path d="M50 10 10 30l40 20 40-20L50 10Z" fill="var(--lucid)"></path><path d="M10 50 50 70 90 50" stroke="var(--lucid)" stroke-width="8" fill="none"></path></svg> Lucid Configuration</h3>
+          <p class="modal-text">Create a Lucid OAuth client for upload and verification. Whitelist the exact callback URI shown by the local server.</p>
+          <strong>Critical: Callback URI</strong>
+          <div class="modal-code" id="lucid-callback-modal">Loading...</div>
+          <a class="text-link" href="https://developer.lucid.co/docs/oauth-20" target="_blank" rel="noreferrer">Open Lucid Developer docs</a>
+          <div id="lucid-oauth-result" class="oauth-result">No pending Lucid OAuth session.</div>
+        </div>
+        <div id="pane-system" class="modal-pane">
+          <h3 class="modal-title"><svg><use href="#icon-terminal"></use></svg> Local Engine Status</h3>
+          <p id="system-summary" class="modal-text">Checking the local engine.</p>
+          <div id="readiness-list" class="check-list"></div>
+          <form id="manual-callback-form" class="manual-callback">
+            <label>Manual callback provider
+              <select name="provider">
+                <option value="miro">Miro</option>
+                <option value="lucid">Lucid</option>
+              </select>
+            </label>
+            <label>Callback URL
+              <input name="callback_url" placeholder="Paste full callback URL">
+            </label>
+            <button class="btn-block" type="submit">Submit Callback</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div id="report-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="report-title">
+      <div class="modal-content report-content">
+        <div class="modal-tabs">
+          <div class="modal-tab active" id="report-title">Migration Report</div>
+          <button class="modal-close" id="report-close" type="button" aria-label="Close">x</button>
+        </div>
+        <div id="report-panel" class="modal-pane active">
+          <div class="empty-state">Choose a report from a run.</div>
+        </div>
+      </div>
+    </div>
+
+    <script src="/app.js?v=20260520c"></script>
+  </body>
+</html>

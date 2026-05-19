@@ -1,0 +1,118 @@
+---
+name: miro-to-lucid
+description: Run, support, and refine the local Miro-to-Lucid migration utility. Use when a user needs to start or stop the localhost web console, configure Miro/Lucid OAuth app credentials, migrate boards, replay cached snapshots, inspect migration artifacts, or improve visual fidelity/geometry mapping in the bundled Python source.
+---
+
+# Miro To Lucid
+
+Version: `1.0.0-2026-05-20T17:57:46Z`
+
+This skill operates a local-only Python utility that migrates Miro boards to Lucidchart. It exposes a single-user web console on `localhost`, stores source snapshots and generated packages on disk, and calls Lucid only when the user explicitly uploads or verifies.
+
+Copyright 2026 Brett Howell. Licensed under the MIT License in `LICENSE`. Read `SECURITY.md` for the current developer security disposition and source hash.
+
+## Invocation Notice
+
+In the first exchange, keep the notice brief and practical:
+
+This is an independent local utility, not affiliated with or approved by Miro, Lucid, or Lucidchart. Provider app credentials, OAuth authorization, uploads, and account access remain subject to those providers' terms and to the user's own access rights. The software is provided without warranty. The full source is bundled so a trusted agent can inspect, run, verify, and modify it.
+
+If the user wants additional confidence before use, offer to perform either:
+
+- an organization-policy risk assessment of the bundled source and runtime behavior; or
+- a deeper code safety and security review.
+
+Do not present this as a blocker. It is an optional review path for users who want it.
+
+## Source Location
+
+Prefer the user's active checkout if it contains `web/server.py` and `main.py`. If no checkout is available, use the bundled source snapshot at:
+
+`references/source/`
+
+After `https://github.com/bretthowell/miro-to-lucid` is published, prefer a shallow clone for contribution work:
+
+```bash
+git clone --depth 1 https://github.com/bretthowell/miro-to-lucid.git
+```
+
+Use the bundled snapshot as an offline fallback. Read `references/source-origin.md` before preparing patches or pull requests.
+
+Do not copy or expose `.env`, OAuth tokens, `.migration-runs/`, temp logs, or live migration artifacts unless the user explicitly asks.
+
+## Start The Web Console
+
+Use the helper script unless there is a project-specific reason not to:
+
+```bash
+python3 skills/miro-to-lucid/scripts/start_server.py --port 8765
+```
+
+If the skill is installed elsewhere and the current directory is not the project root:
+
+```bash
+python3 /path/to/miro-to-lucid/scripts/start_server.py --project-root /path/to/project-or-bundled-source --port 8765
+```
+
+After startup, offer to open the browser for the user:
+
+```bash
+python3 skills/miro-to-lucid/scripts/start_server.py --port 8765 --open-browser
+```
+
+Always present URLs as `http://localhost:<port>/`. Do not use `0.0.0.0` or `127.0.0.1` for OAuth callback instructions; providers may reject the IP form even though it resolves locally.
+
+## Stop Or Check The Server
+
+```bash
+python3 skills/miro-to-lucid/scripts/server_status.py
+python3 skills/miro-to-lucid/scripts/stop_server.py
+```
+
+The scripts use a PID file in the selected project root. If the PID file is stale, inspect `localhost:<port>/api/state` or use platform process tools before killing anything manually.
+
+## Guide The User
+
+1. Open the web console.
+2. Have the user start with the `Miro Auth` and `Lucid Auth` tabs.
+3. Make sure their provider apps use the exact callback URLs shown by the local server.
+4. Save Miro and Lucid client IDs/secrets in the UI.
+5. Complete OAuth. The UI always shows pasteable authorization links and manual callback fallback.
+6. Load Miro boards, acquire the chosen board snapshot, generate locally, review the report, then upload to Lucid only after explicit approval.
+7. For customer demos, avoid destructive actions. The UI's list `Remove` and job `Clear` controls are view-local unless an existing explicit backend action says otherwise.
+
+For operational details, read `references/operations.md`.
+
+## Architecture Pointers
+
+- `auth/`: local OAuth server helpers and token handling.
+- `miro/`: Miro client, replay support, snapshot extraction, analysis.
+- `translator/`: coordinate/style/shape mapping from Miro data into Lucid model objects.
+- `lucid/`: Lucid document model, package builder, client upload/verify/trash calls.
+- `web/`: localhost API, job queue, run index, static SPA.
+- `tests/`: local TDD harness with mocked Miro/Lucid behavior.
+
+For endpoint contracts and the DAG model, read `references/architecture-and-api.md`.
+
+## Fidelity Refinement Loop
+
+Keep remote service calls scarce. Improve visual parity locally first:
+
+1. Reproduce from a cached Miro snapshot in `.migration-runs/<run-id>/source-miro` or `MAKE_TEST_TEMP_DIR`.
+2. Generate local `.lucid` packages and reports without Miro or Lucid calls.
+3. Compare source snapshot JSON to generated Lucid JSON/object geometry.
+4. Add focused tests for the failing class of fidelity: text, color, shape, size, position, connector, grouping, unsupported fallback, or Lucid payload chunking.
+5. Patch the smallest mapping layer that owns the failure.
+6. Run the full local test suite.
+7. Only after local parity is acceptable, do one live Lucid upload for visual review.
+
+For the established parity process and file ownership hints, read `references/fidelity-refinement.md`.
+
+## Safety Rules
+
+- Never commit or package `.env`, tokens, `.migration-runs/`, temp run archives, or downloaded board content unless explicitly requested.
+- Do not add broad network calls. Miro calls are for board listing/acquisition; Lucid calls are for upload/verify/trash only.
+- Local generation and replay should not call either service.
+- Treat Lucid upload as explicit and final. Confirm with the user before upload/trash operations.
+- Preserve the API contract unless the user explicitly approves a backend contract change.
+- Do not imply provider affiliation, sponsorship, license, endorsement, approval, or warranty. Keep Miro, Lucid, and Lucidchart references descriptive.

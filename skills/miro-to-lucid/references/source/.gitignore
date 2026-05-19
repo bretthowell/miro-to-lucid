@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ai/
+.env
+*.lucid
+.migration-runs/
+.miro-to-lucid-server.pid
+.miro-to-lucid-server.log
+dist/
