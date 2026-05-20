@@ -139,16 +139,17 @@ This review finds no leaked credentials, no committed PII, no obvious security v
 **Reviewer:** OpenAI Codex, GPT-5-class coding/reasoning agent
 **Reasoning configuration:** extra-high (`x-high`) reasoning effort
 **Date:** May 20, 2026
-**Reviewed commit:** `69fca1b Seed skill knowledge base and support metadata`
-**Reviewed source hash:** `sha256-tree-v1 2ca3c235445a15d6402824fa9198d0fb8fac64401674a76bf16297898a2b2a32`
-**Reviewed source file count:** 232
+**Reviewed commit:** `4d8b05d Add optional release integrity signing`
+**Reviewed source hash:** `sha256-tree-v1 e76d838d26a9661087faddde7ac09e02db2e6f6533101e05f1f6b681b61b0509`
+**Reviewed source file count:** 150
 
-A read-only publication-readiness review was performed across the reachable Git history, tracked source tree, bundled skill, source snapshot, packaging behavior, OAuth helpers, local web console, provider clients, documentation, tests, dependency posture, ignored-artifact boundaries, and the material changes introduced after the earlier review appendices. The prior appendices were treated as written repository context only; this statement is an independent review, not a coordinated or jointly-authored conclusion.
+A read-only publication-readiness review was performed across the reachable Git history, tracked source tree, bundled skill, composed source snapshot, packaging behavior, release-integrity scripts, OAuth helpers, local web console, provider clients, documentation, tests, dependency posture, and ignored-artifact boundaries. The Gemini and Anthropic Claude review appendices already present in this document were considered as written repository context only; this statement is an independent review, not a coordinated or jointly-authored conclusion.
 
-**Material Difference Review:**
-- The material changes after the earlier appendices either strengthen security posture or add documentation/support metadata. Dependency floors were raised, Miro bearer-token forwarding was constrained, internally-created Miro request sessions disable ambient environment trust, and support/identity/funding plus skill knowledge-base entries were added.
-- The diff from `39052d5 Add skill knowledge base and harden Miro requests` to `69fca1b Seed skill knowledge base and support metadata` is documentation and repository-management content: README/contact metadata, GitHub funding/contact metadata, bundled skill support text, and skill-resident backlog/fidelity/unsupported-feature markdown entries. No runtime Python code, local web server code, provider API logic, or frontend JavaScript changed in that interval.
-- To my knowledge, no later change materially weakens the earlier reviewer conclusions. The notable code-level changes since those conclusions improve the posture by moving the Miro provider trust boundary from policy-only reliance toward explicit HTTPS origin, pagination, resource-host, and `trust_env = False` enforcement.
+**Review Scope:**
+- The reviewed tree includes the dependency-floor and Miro bearer-token hardening, support/identity/funding metadata, skill knowledge-base entries, install/update guidance, skill-shape and security-invariant rationale, composed source snapshot generation, packaging safety tests, checksum manifest generation, and optional detached OpenSSL signing of release checksum manifests.
+- No runtime application behavior was weakened in the reviewed tree. The local web server, OAuth helpers, provider API clients, and frontend JavaScript retain the same security posture or add rationale comments/docstrings explaining the invariants they support.
+- The notable code-level hardening moves the Miro provider trust boundary from policy-only reliance toward explicit HTTPS origin, pagination, resource-host, and `trust_env = False` enforcement.
+- The release-integrity signing path is detached from installation: it signs the `SHA256SUMS` manifest, does not modify the `.zip` or `.skill` archives, keeps private keys outside the repository, and adds ignore rules for private-key-like paths.
 
 **Key Findings:**
 - **No publishable credential leak was found:** Exact scans for local `.env` credential and board values found zero matches in reachable refs. Broad token, private-key, API-key, personal-email, and local-path searches found only placeholders, variable names, documentation, intended public URLs, and test/mock values.
@@ -158,16 +159,22 @@ A read-only publication-readiness review was performed across the reachable Git 
 - **OAuth and token handling remain consistent with the documented local-tool model:** Tokens are written to the user-owned gitignored `.env` file, are not exposed through the status API, and are used only for explicit Miro extraction and Lucid upload/verify/trash flows initiated by the local user.
 - **Dependency floors were reviewed against current advisories:** `requirements.txt` requires `requests>=2.32.4` and `python-dotenv>=1.2.2`, addressing the reviewed advisory floors for `requests` GHSA-9hjg-9r4m-mvj7 / CVE-2024-47081 and `python-dotenv` GHSA-mf9w-mj56-hr94 / CVE-2026-28684. Runtime dependencies are not vendored, so local environments should reinstall or upgrade from `requirements.txt`.
 - **Miro bearer-token forwarding is constrained:** Project-created Miro request sessions disable ambient environment trust with `trust_env = False`. Miro API pagination URLs must remain on the configured HTTPS Miro API origin before bearer tokens are sent. Authenticated binary resource fetches are limited to the configured API host plus explicit `MIRO_ALLOWED_RESOURCE_HOSTS`; untrusted image URLs are preserved as URL-only assets and reported as uncached instead of receiving the bearer token.
+- **Release packaging includes integrity metadata without changing installability:** `make package-skill` emits a canonical `.zip`, a byte-identical `.skill` alias, and a timestamped `SHA256SUMS` manifest. Optional maintainer signing signs the checksum manifest through `openssl dgst -sha256 -sign` using a private key path supplied at release time; the private key is not stored in the repository, and private-key-like paths are ignored.
+- **Composed source snapshots reduce stale-bundle risk:** the package builder regenerates `references/source/` from tracked project files at package time, excludes `skills/` to avoid recursion, and filters generated/state/secrets/cache/archive files from the distributable.
 - **Support and identity metadata do not introduce sensitive contact data:** The reviewed support additions use GitHub Issues/Pull Requests, GitHub private vulnerability reporting, LinkedIn, and Buy Me a Coffee. No personal email address was added.
 
 **Validation Evidence:**
-- Root test suite, run with bytecode and pytest cache disabled: `115 passed`
-- Bundled skill source snapshot test suite, run with bytecode and pytest cache disabled: `115 passed`
+- Root test suite, run with bytecode and pytest cache disabled: `117 passed`
+- `node --check web/static/app.js`: passed
+- `python3 -m py_compile scripts/build_skill_zip.py scripts/sign_release_artifacts.py`: passed
+- `make package-skill PACKAGE_TIMESTAMP=2026-05-20T21:15:00Z`: passed; reported source hash `e76d838d26a9661087faddde7ac09e02db2e6f6533101e05f1f6b681b61b0509` over 150 files
+- Generated `.zip` and `.skill` release artifacts were byte-identical
+- `shasum -a 256 -c` verified both generated release artifacts against the generated `SHA256SUMS` manifest
 - Exact local `.env` value scan against `HEAD`: zero matches
-- Changed-content scan from `39052d5` to `69fca1b`: no personal email address, local `/Users/...` path, private-key marker, or unexpected secret-shaped string
+- Changed-content scan from `69fca1b` to `4d8b05d`: no personal email address, local `/Users/...` path, private-key marker, or unexpected secret-shaped string; matches were expected public URLs, placeholder variable names, and security-document prose
 
 **Administrative Note:**
-The source hash in this document's front matter predates the later hardening and knowledge-base commits. The current reviewed source hash is recorded in this addendum. At the release or public-publication boundary, the front matter should be refreshed to match the final reviewed source commit and file count. Because the hash scope excludes `SECURITY.md`, appending this review does not itself change the reviewed source hash.
+The source hash in this document's front matter predates the later hardening, packaging, release-integrity, and knowledge-base commits. The current reviewed source hash is recorded in this addendum. Because the hash scope excludes `SECURITY.md`, editing this review text does not itself change the reviewed source hash.
 
 **Publication Caveat:**
 The local Git object database contains unreachable pre-squash objects with `.ai/agent-track` memos that mention local filesystem paths and the existence of `.env`-stored credentials. No credential values were found in those unreachable objects. These objects are not reachable from `main` and should not be included by normal ref-based publication such as `git push origin main`. Do not publish a raw working-directory archive or raw `.git` directory.
