@@ -1,12 +1,10 @@
 # Brand Asset Sources
 
-Phase 002 does not ship Miro or Lucid logo files. The smoke-test page uses text only.
+Phase 002 did not ship Miro or Lucid logo files. Phase 003 introduced simple inline SVG marks in the local web UI header and welcome modal.
 
-Phase 003 may add internal-use Miro and Lucid brand assets for employee context. If assets are added, record:
+README-facing copies of those same UI-derived marks live at:
 
-- Source URL
-- Download date
-- File path
-- License or brand-usage note
-- Confirmation that the UI does not imply Miro or Lucid endorsement
+- `docs/assets/miro-ui-mark.svg`
+- `docs/assets/lucid-ui-mark.svg`
 
+These are not official provider logo files. They are local UI marks used for user orientation only and do not imply Miro or Lucid endorsement.

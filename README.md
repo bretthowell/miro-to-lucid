@@ -1,8 +1,38 @@
+<div align="center">
+
 # Miro to Lucidchart Migration Skill & Script
 
-Version: `1.0.0-2026-05-20T17:57:46Z`
+<p>
+  <a href="https://miro.com/">
+    <img src="docs/assets/miro-ui-mark.svg" alt="Miro" width="42" height="42" />
+  </a>
+  <span>&nbsp;to&nbsp;</span>
+  <a href="https://lucid.co/lucidchart">
+    <img src="docs/assets/lucid-ui-mark.svg" alt="Lucidchart" width="42" height="42" />
+  </a>
+</p>
 
-Current published release: [`v1.0.0`](https://github.com/bretthowell/miro-to-lucid/releases/tag/v1.0.0), published from commit `e71ec5ecb1d876bd2179658511ff774a546a5b7f` with signed `1.0.0-2026-05-20T20-55-00Z` distribution assets.
+<p><sub>Independent local utility. Provider marks are used for internal user orientation and do not imply affiliation, sponsorship, approval, or endorsement.</sub></p>
+
+### **Fastest Start: Ask Your LLM**
+
+> Please find the latest downloadable `.skill` artifact for this skill from the release page at <https://github.com/bretthowell/miro-to-lucid/releases/tag/v1.0.0>. If there is a newer release, use that release page instead. Walk me through downloading and installing the `.skill` file.
+
+Optional policy/risk check:
+
+> Extract the skill locally and read it. Read the source and let me know if you have any concerns about compatibility with my organization's policies, credential handling, local files, provider terms, or network behavior.
+
+When you are ready, use the skill with a **new** desktop AI agent session (e.g. Claude Co-Work, Claude Code, Codex, Gemini CLI):
+
+> "Use the /miro-to-lucid skill."
+
+<p>
+  <a href="https://buymeacoffee.com/bretthowell">
+    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" width="150" height="41" />
+  </a>
+</p>
+
+</div>
 
 ## Overview
 This project provides an automated, end-user middleware script for migrating boards from Miro to Lucidchart with high-fidelity retention. It bypasses lossy visual exports (like SVG) by directly extracting the structural object data from the Miro REST API, translating those objects into the Lucidchart data schema, and using the Lucid Standard Import API to recreate the board natively.
@@ -243,3 +273,13 @@ Interacts with the Lucid API and constructs the necessary `.lucid` archive.
   - `def get_document(self, document_id: str) -> dict:` Performs read-only metadata verification.
   - `def get_document_contents(self, document_id: str) -> dict:` Performs read-only content count verification.
   - `def trash_document(self, document_id: str) -> None:` Moves superseded migration test uploads to Lucid trash when safe.
+
+## Source Metadata
+
+```yaml
+source_version: "1.0.1-2026-05-20T20:57:46Z"
+current_published_release: "v1.0.0"
+release_page: "https://github.com/bretthowell/miro-to-lucid/releases/tag/v1.0.0"
+release_commit: "e71ec5ecb1d876bd2179658511ff774a546a5b7f"
+signed_distribution_version: "1.0.0-2026-05-20T20-55-00Z"
+```

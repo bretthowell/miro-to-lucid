@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.1] - Unreleased
+
+### Changed
+
+- Bumped source metadata to `1.0.1-2026-05-20T20:57:46Z` for post-release README presentation work.
+- Added prominent README header treatment with the same inline Miro and Lucid marks used by the local web UI header and welcome modal.
+- Added a smaller Buy Me a Coffee maintenance-support button below the README fast-start prompt.
+- Added top-of-README agent prompts so users can ask Claude Co-Work, Gemini, Codex, or another trusted agent to find the latest downloadable `.skill` artifact from the release page, surface concerns plainly, provide install instructions, and then invoke the installed skill.
+- Added an end-of-README YAML metadata block for current source and published release facts.
+
+### Notes
+
+- No GitHub Release has been published for `1.0.1`; the current downloadable release remains [`v1.0.0`](https://github.com/bretthowell/miro-to-lucid/releases/tag/v1.0.0).
+
 ## [1.0.0] - 2026-05-20
 
 ### Published Release

@@ -5,7 +5,7 @@ description: Run, support, and refine the local Miro-to-Lucid migration utility.
 
 # Miro To Lucid
 
-Version: `1.0.0-2026-05-20T17:57:46Z`
+Version: `1.0.1-2026-05-20T20:57:46Z`
 
 This skill operates a local-only Python utility that migrates Miro boards to Lucidchart. It exposes a single-user web console on `localhost`, stores source snapshots and generated packages on disk, and calls Lucid only when the user explicitly uploads or verifies.
 
