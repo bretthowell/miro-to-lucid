@@ -53,6 +53,14 @@ Do not change either filename pattern or pointer name without updating `.github/
 
 If a new category of generated or sensitive file appears in the source tree, add it to the matching set in the same commit that introduces it.
 
+## Source snapshot composition
+
+The checked-in `references/source/` tree is not the release authority. At package time, `scripts/build_skill_zip.py` copies the skill into a temporary build tree, removes the stale `references/source/` copy from that temporary tree, and regenerates it from the current tracked project files.
+
+The generated source snapshot excludes `skills/` so the skill does not contain a recursive copy of itself. Normal source files, docs, `.github/` metadata, and `SECURITY.md` are included when tracked and not excluded by the generated/state/secrets/cache filters.
+
+Do not manually copy root files into `skills/miro-to-lucid/references/source/` as a release step. If the source snapshot is stale in a package, fix the package builder rather than the checked-in mirror.
+
 ## SECURITY.md hash semantics
 
 `hash_tree()` calls `iter_files(root, exclude_security=True)` so `SECURITY.md` is not part of the documented `source_hash`. This is what allows new reviewers (Gemini, Claude, future audits) to append second/third opinion sections without invalidating the hash claim already written into the document.

@@ -22,6 +22,8 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
+import tempfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -31,9 +33,11 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 BASE_VERSION = "1.0.0"
 DEFAULT_SKILL_DIR = Path("skills") / "miro-to-lucid"
 DEFAULT_DIST_DIR = Path("dist")
+SOURCE_SNAPSHOT_REL = Path("references") / "source"
 # Keep run archives, caches, editor state, and stray bytecode out of the distributable.
 EXCLUDED_DIR_NAMES = {
     ".ai",
+    ".claude",
     ".git",
     ".mypy_cache",
     ".pytest_cache",
@@ -92,6 +96,68 @@ def iter_files(root: Path, *, exclude_security: bool = False) -> list[Path]:
     )
 
 
+def git_tracked_files(project_root: Path) -> list[Path] | None:
+    """Return git-tracked paths relative to project_root, or None outside git."""
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(project_root), "ls-files", "-z"],
+            check=True,
+            capture_output=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return [
+        Path(value)
+        for value in result.stdout.decode("utf-8").split("\0")
+        if value
+    ]
+
+
+def source_snapshot_files(project_root: Path) -> list[Path]:
+    """Return project files that should appear under references/source.
+
+    The source snapshot is generated at package time from the current tracked
+    project source. It intentionally excludes the skill directory itself so the
+    package does not contain a recursive copy of `skills/miro-to-lucid`.
+    """
+    tracked_files = git_tracked_files(project_root)
+    if tracked_files is None:
+        candidates = [
+            path.relative_to(project_root)
+            for path in project_root.rglob("*")
+            if path.is_file()
+        ]
+    else:
+        candidates = tracked_files
+
+    files: list[Path] = []
+    for rel in candidates:
+        if not rel.parts or rel.parts[0] == "skills":
+            continue
+        path = project_root / rel
+        if should_include(path, project_root, exclude_security=False):
+            files.append(rel)
+    return sorted(files)
+
+
+def compose_build_skill_tree(skill_dir: Path, project_root: Path, temp_root: Path) -> Path:
+    """Copy the skill to a temp tree and regenerate its source snapshot there."""
+    build_skill_dir = temp_root / skill_dir.name
+    shutil.copytree(skill_dir, build_skill_dir)
+
+    snapshot_dir = build_skill_dir / SOURCE_SNAPSHOT_REL
+    if snapshot_dir.exists():
+        shutil.rmtree(snapshot_dir)
+    snapshot_dir.mkdir(parents=True, exist_ok=True)
+
+    for rel in source_snapshot_files(project_root):
+        source = project_root / rel
+        target = snapshot_dir / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+    return build_skill_dir
+
+
 def hash_tree(root: Path) -> TreeHash:
     digest = hashlib.sha256()
     # Exclude SECURITY.md from the hash so reviewers can append second/third
@@ -124,9 +190,16 @@ def zip_info(arcname: str, source: Path | None = None) -> ZipInfo:
     return info
 
 
-def build_zip(skill_dir: Path, dist_dir: Path, base_version: str, timestamp: str) -> Path:
+def build_zip(
+    skill_dir: Path,
+    dist_dir: Path,
+    base_version: str,
+    timestamp: str,
+    project_root: Path,
+) -> Path:
     skill_dir = skill_dir.resolve()
     dist_dir = dist_dir.resolve()
+    project_root = project_root.resolve()
     if not skill_dir.is_dir():
         raise SystemExit(f"Skill directory not found: {skill_dir}")
 
@@ -134,32 +207,40 @@ def build_zip(skill_dir: Path, dist_dir: Path, base_version: str, timestamp: str
     filename_version = filename_safe(version)
     archive_path = dist_dir / f"miro-to-lucid-{filename_version}.zip"
     skill_alias_path = dist_dir / f"miro-to-lucid-{filename_version}.skill"
-    source_hash = hash_tree(skill_dir)
-    metadata = {
-        "name": "miro-to-lucid",
-        "version": version,
-        "filename_version": filename_version,
-        "build_utc": timestamp,
-        "source_hash_algorithm": "sha256-tree-v1",
-        "source_hash_scope": "skill directory excluding generated/state/secrets/cache/archive files and SECURITY.md self-references",
-        "source_hash": source_hash.sha256,
-        "source_file_count": source_hash.file_count,
-    }
 
     dist_dir.mkdir(parents=True, exist_ok=True)
-    with ZipFile(archive_path, "w", ZIP_DEFLATED) as archive:
-        for path in iter_files(skill_dir):
-            rel = path.relative_to(skill_dir).as_posix()
-            if rel == "VERSION":
-                continue
-            # Claude Desktop and Claude Code loaders expect every entry to live
-            # under a single top-level folder named for the skill.
-            archive.write(path, f"miro-to-lucid/{rel}")
-        archive.writestr(zip_info("miro-to-lucid/VERSION"), version + "\n")
-        archive.writestr(
-            zip_info("miro-to-lucid/BUILD-METADATA.json"),
-            json.dumps(metadata, indent=2, sort_keys=True) + "\n",
+    with tempfile.TemporaryDirectory(prefix="miro-to-lucid-skill-") as temp_name:
+        build_skill_dir = compose_build_skill_tree(
+            skill_dir,
+            project_root,
+            Path(temp_name),
         )
+        source_hash = hash_tree(build_skill_dir)
+        metadata = {
+            "name": "miro-to-lucid",
+            "version": version,
+            "filename_version": filename_version,
+            "build_utc": timestamp,
+            "source_hash_algorithm": "sha256-tree-v1",
+            "source_hash_scope": "composed skill directory excluding generated/state/secrets/cache/archive files and SECURITY.md self-references",
+            "source_hash": source_hash.sha256,
+            "source_file_count": source_hash.file_count,
+            "source_snapshot": "generated from tracked project files excluding skills/ at package time",
+        }
+
+        with ZipFile(archive_path, "w", ZIP_DEFLATED) as archive:
+            for path in iter_files(build_skill_dir):
+                rel = path.relative_to(build_skill_dir).as_posix()
+                if rel == "VERSION":
+                    continue
+                # Claude Desktop and Claude Code loaders expect every entry to live
+                # under a single top-level folder named for the skill.
+                archive.write(path, f"miro-to-lucid/{rel}")
+            archive.writestr(zip_info("miro-to-lucid/VERSION"), version + "\n")
+            archive.writestr(
+                zip_info("miro-to-lucid/BUILD-METADATA.json"),
+                json.dumps(metadata, indent=2, sort_keys=True) + "\n",
+            )
 
     # Produce a byte-identical .skill alias for Claude Desktop / Claude Code
     # installers. The .zip remains the canonical GitHub release artifact.
@@ -182,6 +263,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build a timestamped miro-to-lucid .zip (with .skill alias).")
     parser.add_argument("--skill-dir", type=Path, default=DEFAULT_SKILL_DIR)
     parser.add_argument("--dist-dir", type=Path, default=DEFAULT_DIST_DIR)
+    parser.add_argument("--project-root", type=Path, default=Path("."))
     parser.add_argument("--base-version", default=BASE_VERSION)
     parser.add_argument("--timestamp", default=utc_stamp())
     parser.add_argument("--hash-only", action="store_true", help="Print the source tree hash and do not build an archive.")
@@ -191,13 +273,27 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    hash_root = (args.hash_root or args.skill_dir).resolve()
     if args.hash_only:
-        source_hash = hash_tree(hash_root)
+        if args.hash_root is not None:
+            source_hash = hash_tree(args.hash_root.resolve())
+        else:
+            with tempfile.TemporaryDirectory(prefix="miro-to-lucid-skill-") as temp_name:
+                build_skill_dir = compose_build_skill_tree(
+                    args.skill_dir.resolve(),
+                    args.project_root.resolve(),
+                    Path(temp_name),
+                )
+                source_hash = hash_tree(build_skill_dir)
         print(source_hash.sha256)
         print(f"files={source_hash.file_count}")
         return 0
-    build_zip(args.skill_dir, args.dist_dir, args.base_version, args.timestamp)
+    build_zip(
+        args.skill_dir,
+        args.dist_dir,
+        args.base_version,
+        args.timestamp,
+        args.project_root,
+    )
     return 0
 
 
