@@ -52,7 +52,7 @@ Before relying on an older bundled security disposition, reviewers should check 
 
 Known engineering defects, fidelity gaps, and intentionally unsupported features are tracked in the skill-resident knowledge base. Start with [`BACKLOG.md`](BACKLOG.md), [`FIDELITY-GAPS.md`](FIDELITY-GAPS.md), and [`UNSUPPORTED.md`](UNSUPPORTED.md).
 
-Downloadable release archives should be generated with `make package-skill` and attached to GitHub Releases. Each run produces both a `.zip` (canonical), a byte-identical `.skill` alias, and a `SHA256SUMS` checksum manifest. Maintainers can optionally sign the checksum manifest for release verification; see [`docs/release-signing.md`](docs/release-signing.md). The generated `dist/` directory is intentionally ignored by git.
+Downloadable release archives should be generated with `make package-skill` and attached to GitHub Releases. Each run produces both a `.zip` (canonical), a byte-identical `.skill` alias, and a `SHA256SUMS` checksum manifest. Maintainers can optionally sign the checksum manifest for release verification; see [`docs/release-signing.md`](docs/release-signing.md). The current release-signing public key fingerprint is `8d0046f1d1caa34c5d61a24ae3b8959ef098b8f4bc668b22a0d67a62ef95ac1c`. The generated `dist/` directory is intentionally ignored by git.
 
 ## Contact And Support
 

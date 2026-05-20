@@ -33,6 +33,12 @@ shasum -a 256 release/signing-public.pem
 
 The public key may be distributed with release assets, but the fingerprint is the out-of-band anchor reviewers can compare against if the release page itself is ever in doubt.
 
+The current release-signing public key fingerprint is:
+
+```text
+8d0046f1d1caa34c5d61a24ae3b8959ef098b8f4bc668b22a0d67a62ef95ac1c  release/signing-public.pem
+```
+
 ## Build and sign
 
 ```bash
