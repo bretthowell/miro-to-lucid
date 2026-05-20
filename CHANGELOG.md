@@ -4,6 +4,25 @@ All notable changes to this project are documented here.
 
 ## [1.0.0] - 2026-05-20
 
+### Published Release
+
+- Published source repository: <https://github.com/bretthowell/miro-to-lucid>
+- Published GitHub Release: <https://github.com/bretthowell/miro-to-lucid/releases/tag/v1.0.0>
+- Published tag: `v1.0.0`
+- Tagged commit: `e71ec5ecb1d876bd2179658511ff774a546a5b7f`
+- Published distribution version: `1.0.0-2026-05-20T20-55-00Z`
+- Published assets:
+  - `miro-to-lucid-1.0.0-2026-05-20T20-55-00Z.zip`
+  - `miro-to-lucid-1.0.0-2026-05-20T20-55-00Z.skill`
+  - `miro-to-lucid-1.0.0-2026-05-20T20-55-00Z.SHA256SUMS`
+  - `miro-to-lucid-1.0.0-2026-05-20T20-55-00Z.SHA256SUMS.sig`
+  - `signing-public.pem`
+- Release-signing public key fingerprint: `8d0046f1d1caa34c5d61a24ae3b8959ef098b8f4bc668b22a0d67a62ef95ac1c`
+- Release verification before upload:
+  - `.zip` and `.skill` were byte-identical.
+  - `shasum -a 256 -c` verified both archives against `SHA256SUMS`.
+  - `openssl dgst -sha256 -verify` verified the detached signature over `SHA256SUMS`.
+
 ### Added
 
 - Local Miro-to-Lucid migration CLI with OAuth, extraction, translation, Lucid packaging, and optional upload.

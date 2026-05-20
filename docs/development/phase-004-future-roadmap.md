@@ -43,12 +43,13 @@ Make distribution boring and reproducible using standard free GitHub features.
 
 Key results:
 
-- `[TODO]` Use GitHub Actions CI for pull requests and pushes to `main`.
-- `[TODO]` Use a tag-triggered GitHub Actions release workflow to build the skill zip and attach it to a GitHub Release.
-- `[TODO]` Keep `dist/` ignored and treat GitHub Releases as the canonical place for downloadable zips.
-- `[TODO]` Add release notes that include version, source hash, package hash, test status, and security-disposition status.
-- `[CANDIDATE]` Add a checksum file next to each release zip.
-- `[CANDIDATE]` Add an automated check that release zip paths contain no colon characters or local absolute paths.
+- `[DONE]` Use GitHub Actions CI for pull requests and pushes to `main`.
+- `[DONE]` Add a tag-triggered GitHub Actions release workflow for unsigned automated packages.
+- `[DONE]` Keep `dist/` ignored and treat GitHub Releases as the canonical place for downloadable distribution artifacts.
+- `[DONE]` Add checksum manifests next to release archives.
+- `[DONE]` Add an automated check that release zip paths contain no colon characters and that `.zip` / `.skill` artifacts are byte-identical.
+- `[DONE]` Publish `v1.0.0` through GitHub Releases with locally built and locally signed assets because the release private key is intentionally not stored in CI.
+- `[TODO]` Extend future release notes to include source hash, package hash, test status, and security-disposition status in a standard template.
 
 ## Objective 4: Mature The Web Console Without Turning It Into SaaS
 

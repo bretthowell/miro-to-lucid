@@ -110,6 +110,11 @@ Key results:
 - `[DONE]` Constrain Miro paginated API URLs to the configured HTTPS API origin before attaching bearer tokens.
 - `[DONE]` Constrain authenticated Miro binary fetches to trusted resource hosts, with untrusted image URLs preserved as uncached URL-only assets.
 - `[DONE]` Add skill and contributor guidance that future security posture reviews must refresh dependency advisory checks rather than relying only on older bundled audit notes.
+- `[DONE]` Add optional detached release-integrity signing over the generated `SHA256SUMS` manifest, while preserving installability of the unsigned `.zip` / `.skill` archives.
+- `[DONE]` Commit the release-signing public key and stable fingerprint (`8d0046f1d1caa34c5d61a24ae3b8959ef098b8f4bc668b22a0d67a62ef95ac1c`) while keeping the encrypted private key outside the repository and CI.
+- `[DONE]` Publish the source repository at `https://github.com/bretthowell/miro-to-lucid`.
+- `[DONE]` Publish GitHub Release `v1.0.0` at `https://github.com/bretthowell/miro-to-lucid/releases/tag/v1.0.0`.
+- `[DONE]` Attach signed `1.0.0-2026-05-20T20-55-00Z` release assets: canonical `.zip`, byte-identical `.skill`, `SHA256SUMS`, detached `.sig`, and `signing-public.pem`.
 
 ## Objective 1: Create A Clear Home Page
 

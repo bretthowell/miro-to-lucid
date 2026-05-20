@@ -2,6 +2,8 @@
 
 Version: `1.0.0-2026-05-20T17:57:46Z`
 
+Current published release: [`v1.0.0`](https://github.com/bretthowell/miro-to-lucid/releases/tag/v1.0.0), published from commit `e71ec5ecb1d876bd2179658511ff774a546a5b7f` with signed `1.0.0-2026-05-20T20-55-00Z` distribution assets.
+
 ## Overview
 This project provides an automated, end-user middleware script for migrating boards from Miro to Lucidchart with high-fidelity retention. It bypasses lossy visual exports (like SVG) by directly extracting the structural object data from the Miro REST API, translating those objects into the Lucidchart data schema, and using the Lucid Standard Import API to recreate the board natively.
 
