@@ -38,10 +38,15 @@ jobs:
       - name: Build skill package
         run: make package-skill PACKAGE_TIMESTAMP="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 
-      - name: Verify package filename is portable
+      - name: Verify package artifacts are portable and consistent
         run: |
-          archive="$(cat dist/latest-miro-to-lucid-zip.txt)"
-          case "$archive" in
-            *:*) echo "Archive path contains ':' -> $archive"; exit 1 ;;
-          esac
-          test -f "$archive"
+          archive_zip="$(cat dist/latest-miro-to-lucid-zip.txt)"
+          archive_skill="$(cat dist/latest-miro-to-lucid-skill.txt)"
+          for archive in "$archive_zip" "$archive_skill"; do
+            case "$archive" in
+              *:*) echo "Archive path contains ':' -> $archive"; exit 1 ;;
+            esac
+            test -f "$archive"
+          done
+          # The .skill alias must be byte-identical to the .zip.
+          cmp "$archive_zip" "$archive_skill"

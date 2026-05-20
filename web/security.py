@@ -5,7 +5,12 @@ ALLOWED_HOSTS = {"localhost", "127.0.0.1", "::1", "[::1]"}
 
 
 def validate_bind_host(host: str) -> str:
-    """Return a safe bind host or raise for public interfaces."""
+    """Return a safe bind host or raise for public interfaces.
+
+    The SECURITY.md "loopback only" disposition rests on this check; relaxing it
+    requires a corresponding review of that document. See
+    skills/miro-to-lucid/references/security-invariants.md.
+    """
     normalized = (host or "").strip().lower()
     if normalized != "localhost":
         raise ValueError("The web service may only bind to hostname 'localhost'.")
@@ -17,7 +22,13 @@ def advertised_base_url(port: int) -> str:
 
 
 def is_allowed_host_header(host_header: str | None, port: int) -> bool:
-    """Validate an HTTP Host header for the selected local port."""
+    """Validate an HTTP Host header for the selected local port.
+
+    Defends against DNS-rebinding attempts where another browser origin tries
+    to reach this loopback service by spoofing the Host header. The SECURITY.md
+    disposition relies on this being invoked on every request - if you add new
+    HTTP verb handlers, keep the check in place.
+    """
     if not host_header:
         return False
     value = host_header.strip()

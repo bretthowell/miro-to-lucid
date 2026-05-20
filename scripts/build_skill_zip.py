@@ -1,5 +1,19 @@
 #!/usr/bin/env python3
-"""Build a timestamped distributable zip for the miro-to-lucid skill."""
+"""Build a timestamped distributable archive for the miro-to-lucid skill.
+
+The build produces two byte-identical artifacts side by side:
+
+- ``miro-to-lucid-<version>.zip`` — the canonical release artifact that the
+  GitHub Release workflow attaches to tagged releases. Familiar to anyone who
+  unzips it with standard tooling.
+- ``miro-to-lucid-<version>.skill`` — the same archive renamed to ``.skill``,
+  the extension Anthropic's skill-creator plugin produces and that Claude
+  Desktop / Claude Code skill installers accept directly.
+
+Tools that previously consumed the ``.zip`` keep working unchanged. The
+``.skill`` is provided so users on Claude harnesses don't have to rename the
+artifact before installing.
+"""
 
 from __future__ import annotations
 
@@ -7,6 +21,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,6 +31,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 BASE_VERSION = "1.0.0"
 DEFAULT_SKILL_DIR = Path("skills") / "miro-to-lucid"
 DEFAULT_DIST_DIR = Path("dist")
+# Keep run archives, caches, editor state, and stray bytecode out of the distributable.
 EXCLUDED_DIR_NAMES = {
     ".ai",
     ".git",
@@ -27,6 +43,10 @@ EXCLUDED_DIR_NAMES = {
     ".migration-runs",
     "dist",
 }
+# Local secrets and server-runtime state must never ship. SECURITY.md is listed
+# here so it is excluded from the source-tree hash (see hash_tree below), but it
+# is re-included in the shipped archive via exclude_security=False so reviewers
+# can read the disposition from the bundle.
 EXCLUDED_FILE_NAMES = {
     ".DS_Store",
     ".env",
@@ -34,7 +54,8 @@ EXCLUDED_FILE_NAMES = {
     ".miro-to-lucid-server.pid",
     "SECURITY.md",
 }
-EXCLUDED_SUFFIXES = {".log", ".lucid", ".pid", ".pyc", ".zip"}
+# Generated archives, logs, and PID files are build outputs, not inputs.
+EXCLUDED_SUFFIXES = {".log", ".lucid", ".pid", ".pyc", ".skill", ".zip"}
 
 
 @dataclass(frozen=True)
@@ -73,6 +94,9 @@ def iter_files(root: Path, *, exclude_security: bool = False) -> list[Path]:
 
 def hash_tree(root: Path) -> TreeHash:
     digest = hashlib.sha256()
+    # Exclude SECURITY.md from the hash so reviewers can append second/third
+    # opinion audit sections without invalidating the documented source_hash.
+    # See the SECURITY.md frontmatter for the documented hash scope.
     files = iter_files(root, exclude_security=True)
     for path in files:
         rel = path.relative_to(root).as_posix()
@@ -109,6 +133,7 @@ def build_zip(skill_dir: Path, dist_dir: Path, base_version: str, timestamp: str
     version = f"{base_version}-{timestamp}"
     filename_version = filename_safe(version)
     archive_path = dist_dir / f"miro-to-lucid-{filename_version}.zip"
+    skill_alias_path = dist_dir / f"miro-to-lucid-{filename_version}.skill"
     source_hash = hash_tree(skill_dir)
     metadata = {
         "name": "miro-to-lucid",
@@ -127,6 +152,8 @@ def build_zip(skill_dir: Path, dist_dir: Path, base_version: str, timestamp: str
             rel = path.relative_to(skill_dir).as_posix()
             if rel == "VERSION":
                 continue
+            # Claude Desktop and Claude Code loaders expect every entry to live
+            # under a single top-level folder named for the skill.
             archive.write(path, f"miro-to-lucid/{rel}")
         archive.writestr(zip_info("miro-to-lucid/VERSION"), version + "\n")
         archive.writestr(
@@ -134,18 +161,25 @@ def build_zip(skill_dir: Path, dist_dir: Path, base_version: str, timestamp: str
             json.dumps(metadata, indent=2, sort_keys=True) + "\n",
         )
 
-    latest_path = dist_dir / "latest-miro-to-lucid-zip.txt"
-    latest_path.write_text(str(archive_path) + os.linesep, encoding="utf-8")
+    # Produce a byte-identical .skill alias for Claude Desktop / Claude Code
+    # installers. The .zip remains the canonical GitHub release artifact.
+    shutil.copyfile(archive_path, skill_alias_path)
+
+    latest_zip_path = dist_dir / "latest-miro-to-lucid-zip.txt"
+    latest_zip_path.write_text(str(archive_path) + os.linesep, encoding="utf-8")
+    latest_skill_path = dist_dir / "latest-miro-to-lucid-skill.txt"
+    latest_skill_path.write_text(str(skill_alias_path) + os.linesep, encoding="utf-8")
     print(f"Version: {version}")
     print(f"Source hash: {source_hash.sha256}")
     print(f"Files hashed: {source_hash.file_count}")
-    print(f"Archive: {archive_path}")
-    print(f"Latest pointer: {latest_path}")
+    print(f"Archive (zip):   {archive_path}")
+    print(f"Archive (skill): {skill_alias_path}")
+    print(f"Latest pointers: {latest_zip_path}, {latest_skill_path}")
     return archive_path
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Build a timestamped miro-to-lucid skill zip.")
+    parser = argparse.ArgumentParser(description="Build a timestamped miro-to-lucid .zip (with .skill alias).")
     parser.add_argument("--skill-dir", type=Path, default=DEFAULT_SKILL_DIR)
     parser.add_argument("--dist-dir", type=Path, default=DEFAULT_DIST_DIR)
     parser.add_argument("--base-version", default=BASE_VERSION)

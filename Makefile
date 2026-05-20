@@ -36,7 +36,7 @@ help:
 	@echo "  make web      Start the localhost-only Phase 002 web service."
 	@echo "  make dry-run  Run interactive Miro extraction + local .lucid packaging only."
 	@echo "  make replay-latest  Re-run from the latest persistent source snapshot; no Miro/Lucid calls."
-	@echo "  make package-skill  Build a timestamped distributable Claude Skill zip."
+	@echo "  make package-skill  Build a timestamped distributable Claude Skill (.skill archive)."
 	@echo ""
 	@echo "Temp base: $(MAKE_TEST_TEMP_DIR)"
 	@echo "Run archive base: $(MIGRATION_RUNS_DIR)"

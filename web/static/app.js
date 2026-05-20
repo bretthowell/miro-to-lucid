@@ -52,6 +52,11 @@ function icon(name, classes = "") {
   return `<svg${className}><use href="#icon-${escapeHtml(name)}"></use></svg>`;
 }
 
+// Every innerHTML interpolation in this file must route through escapeHtml.
+// Other browser origins on this machine can attempt requests against the local
+// loopback service; HTML-escaping interpolated values keeps the SPA's origin
+// from rendering attacker-supplied markup. See SECURITY.md and
+// skills/miro-to-lucid/references/security-invariants.md.
 function escapeHtml(value) {
   return String(value ?? "")
     .replaceAll("&", "&amp;")

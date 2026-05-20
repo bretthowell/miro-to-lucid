@@ -26,6 +26,10 @@ class MiroClient:
         self.api_origin = self._origin(self.base_url, "Miro API base URL")
         if session is None:
             session = requests.Session()
+            # Avoid picking up ambient .netrc, proxy, and CA-bundle behavior from
+            # the user's shell. Enterprise proxy / TLS-trust support, if added
+            # later, should be explicit and opt-in rather than inherited
+            # silently. See skills/miro-to-lucid/references/security-invariants.md.
             session.trust_env = False
         self.session = session
         self.timeout_seconds = timeout_seconds
@@ -83,12 +87,20 @@ class MiroClient:
         return urljoin(f"{self.base_url}/", path_or_url.lstrip("/"))
 
     def _api_url(self, path_or_url: str) -> str:
+        # Pagination "next" URLs from Miro responses are followed with the bearer
+        # token attached. HTTPS and origin pinning here ensure a tampered or
+        # unexpected response cannot redirect the token to another host. See
+        # skills/miro-to-lucid/references/security-invariants.md.
         url = self._absolute_https_url(path_or_url, "API")
         if self._origin(url, "API") != self.api_origin:
             raise ApiError(f"Refusing untrusted Miro API URL outside configured origin: {url}")
         return url
 
     def _resource_url(self, path_or_url: str) -> str:
+        # Image URLs embedded in board data are fetched with the bearer token
+        # attached. Restrict to the configured Miro API host plus any user-
+        # allowed extras via MIRO_ALLOWED_RESOURCE_HOSTS to prevent the token
+        # from being sent to an arbitrary host that appeared in board content.
         url = self._absolute_https_url(path_or_url, "resource")
         host = self._host(url, "resource")
         if host not in self.allowed_resource_hosts:

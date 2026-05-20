@@ -98,6 +98,8 @@ For operational details, read `references/operations.md`.
 
 For endpoint contracts and the DAG model, read `references/architecture-and-api.md`.
 
+For the load-bearing shape choices that make this project install correctly as an agent skill, read `references/skill-conformance.md`. For the code constructs the SECURITY.md disposition rests on, read `references/security-invariants.md`. Both are stable references; consult them before refactoring SKILL.md frontmatter, the packaging script, the localhost web server, or the provider clients.
+
 ## Known Issues And Open Shape
 
 Before deep debugging unexpected behavior, scan:
@@ -107,6 +109,30 @@ Before deep debugging unexpected behavior, scan:
 - `unsupported/README.md`: features deliberately not translated, with rationale and workarounds.
 
 If you identify a new finding while working with this skill, add one short file under the appropriate directory using that directory's format, append a one-line index entry, and submit it back through a pull request. Do not overwrite existing entries or include private board data, tokens, logs, or run archives.
+
+## Update Checks
+
+The Python tool itself does not phone home. There is no telemetry, no auto-updater, and no embedded version check at runtime. The skill agent (you) may offer an opt-in update check on the user's behalf under the rules below; do not run any of these checks silently or as a precondition to first use.
+
+When to offer:
+
+- After the user's first successful migration in the current session, or while troubleshooting an issue that may already be fixed upstream. Do not block initial use with an update prompt.
+- Respect declines. If the user says "no thanks," "skip updates," or anything equivalent, do not re-ask in the same session.
+
+What to check:
+
+- Public GitHub Release and changelog metadata only, from `https://github.com/bretthowell/miro-to-lucid`. Tag names, release titles, release notes, and the `VERSION` file in the repository default branch.
+- Never send tokens, board IDs, file paths, run-archive contents, configuration values, logs, or any user data. The check is one-way: read public metadata, summarize for the user, ask for consent before taking any action.
+
+How to handle local state:
+
+- **Git checkout** (a `.git` directory exists at the project root): treat as developer mode. Do not propose replacing files with a release archive. You may compare the user's `git remote` HEAD to public release history if asked, but commits remain the user's.
+- **Clean bundled distribution** (extracted from a release archive, no local edits to bundled files): compare the bundle's `VERSION` to the latest public release. If a meaningful update exists, summarize the version and changelog and ask before downloading or installing anything.
+- **Bundled distribution with local modifications**: do not overwrite. Surface the available update and stop, so the user can reconcile manually.
+
+How to handle declines:
+
+- Remember the user's preference for the current session. Do not loop, do not re-ask after every operation.
 
 ## Security Posture Refresh
 

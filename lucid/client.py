@@ -37,6 +37,15 @@ class LucidClient:
 
     @staticmethod
     def temporary_title(title: str) -> str:
+        """Append the migration-temp suffix unless already present.
+
+        Review/safety invariant: every uploaded document carries a visible
+        "[MIGRATION TEMP - PLEASE REVIEW]" suffix so users see imports as
+        temporary and review them before treating any content as authoritative.
+        This supports the SECURITY.md residual-risk language about generated
+        Lucid output potentially differing from the source board. See
+        skills/miro-to-lucid/references/security-invariants.md.
+        """
         return title if title.endswith(TEMP_TITLE_SUFFIX) else f"{title}{TEMP_TITLE_SUFFIX}"
 
     def upload_document(self, archive_path: str, title: str, folder_id: Optional[str] = None) -> str:

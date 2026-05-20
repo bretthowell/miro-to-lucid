@@ -63,6 +63,13 @@ def load_web_config(env_file_path: str = ".env", *, include_process_env: bool = 
 
 
 def mask_value(value: Optional[str], *, identifier: bool = False) -> dict:
+    """Return a presence indicator and a short masked preview only.
+
+    Raw secret values must never leave this module. The SECURITY.md disposition
+    explicitly claims that the state and config APIs return masked indicators
+    rather than raw credentials; relaxing this defeats that claim. See
+    skills/miro-to-lucid/references/security-invariants.md.
+    """
     if not value:
         return {"present": False, "masked": None}
     if identifier and len(value) > 8:

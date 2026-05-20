@@ -43,6 +43,10 @@ from web.state import WRITE_TOKEN_HEADER, WebState, config_payload, load_web_con
 STATIC_DIR = Path(__file__).with_name("static")
 OAUTH_SESSION_SECONDS = 300
 
+# Per-process write-token gating on every mutating route is the CSRF mitigation
+# that the SECURITY.md disposition relies on. _check_write_token uses
+# hmac.compare_digest deliberately; do not switch to a plain string compare.
+# See skills/miro-to-lucid/references/security-invariants.md.
 MUTATING_ROUTES = {
     "/api/config",
     "/api/runs/acquire",

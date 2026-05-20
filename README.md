@@ -5,6 +5,32 @@ Version: `1.0.0-2026-05-20T17:57:46Z`
 ## Overview
 This project provides an automated, end-user middleware script for migrating boards from Miro to Lucidchart with high-fidelity retention. It bypasses lossy visual exports (like SVG) by directly extracting the structural object data from the Miro REST API, translating those objects into the Lucidchart data schema, and using the Lucid Standard Import API to recreate the board natively.
 
+## Quick Start
+
+This project ships two ways. Pick the path that matches how you want to work.
+
+**As a Claude agent skill** (Claude Desktop, Claude Code, Claude Cowork, or any compatible Anthropic agent harness):
+
+1. Download the latest release from this repository's GitHub Releases. Each release ships two byte-identical archives - `miro-to-lucid-<version>.zip` (canonical) and `miro-to-lucid-<version>.skill` (alias). Use whichever your harness prefers; if your installer asks for `.skill`, grab the `.skill` directly.
+2. Install it into your Claude harness - for example, drag the `.skill` file into Claude Desktop, or drop the extracted folder under `~/.claude/skills/miro-to-lucid/` for Claude Code.
+3. Create your Miro and Lucid OAuth apps using [`docs/oauth-app-setup.md`](docs/oauth-app-setup.md).
+4. Ask Claude to migrate a Miro board. The skill will start the local web console, walk you through OAuth, and run the migration end to end.
+
+**As a local Python CLI or web console** (no agent required):
+
+```bash
+git clone --depth 1 https://github.com/bretthowell/miro-to-lucid.git
+cd miro-to-lucid
+python3 -m venv .venv && source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+cp .env.example .env   # then fill in your Miro and Lucid OAuth app credentials
+python3 -m web.server --port 8765   # or: python3 main.py
+```
+
+Both paths run entirely on your local Mac. No data leaves your machine without an explicit Lucid upload action.
+
+For step-by-step instructions across all three harnesses, including troubleshooting and how the dual `.zip`/`.skill` artifact works, see [`docs/install.md`](docs/install.md).
+
 ## Provider And Use Notice
 This is an independent local utility. It is not affiliated with, endorsed by, sponsored by, licensed by, or approved by Miro, Lucid, Lucidchart, or their affiliates. By creating app credentials, authorizing OAuth access, or uploading content, users are responsible for complying with each provider's terms of service, account policies, data handling rules, and access rights for the boards, documents, accounts, and workspaces they use with this software.
 
@@ -22,11 +48,11 @@ Contribution guidance lives in [`CONTRIBUTING.md`](CONTRIBUTING.md). Pull reques
 
 Security audit appendices and risk reviews are handled as good-faith reviewer opinions. They are not certifications or warranties, but plausible user-harm, credential, data-handling, provider-terms, or enterprise-control concerns should be mitigated, documented as residual risk, or answered clearly.
 
-Before relying on an older bundled security disposition, reviewers should check current dependency advisories against `requirements.txt` and the installed Python packages in their environment. Runtime Python dependencies are not vendored in the repository or skill zip.
+Before relying on an older bundled security disposition, reviewers should check current dependency advisories against `requirements.txt` and the installed Python packages in their environment. Runtime Python dependencies are not vendored in the repository or the `.skill` archive.
 
 Known engineering defects, fidelity gaps, and intentionally unsupported features are tracked in the skill-resident knowledge base. Start with [`BACKLOG.md`](BACKLOG.md), [`FIDELITY-GAPS.md`](FIDELITY-GAPS.md), and [`UNSUPPORTED.md`](UNSUPPORTED.md).
 
-Downloadable skill zips should be generated with `make package-skill` and attached to GitHub Releases. The generated `dist/` directory is intentionally ignored by git.
+Downloadable release archives should be generated with `make package-skill` and attached to GitHub Releases. Each run produces both a `.zip` (canonical) and a byte-identical `.skill` alias so users can install directly into a Claude harness. The generated `dist/` directory is intentionally ignored by git.
 
 ## Contact And Support
 
@@ -120,7 +146,7 @@ Build a timestamped Claude Skill distributable with:
 make package-skill
 ```
 
-Each package run writes `dist/miro-to-lucid-1.0.0-<UTC timestamp with ':' replaced by '-'>.zip` and records the latest archive path in `dist/latest-miro-to-lucid-zip.txt`.
+Each package run writes both `dist/miro-to-lucid-1.0.0-<UTC timestamp with ':' replaced by '-'>.zip` and a byte-identical `dist/miro-to-lucid-1.0.0-<UTC timestamp with ':' replaced by '-'>.skill`, and records the latest paths in `dist/latest-miro-to-lucid-zip.txt` and `dist/latest-miro-to-lucid-skill.txt`. The `.zip` is the canonical release artifact and continues to work with every existing tool. The `.skill` is the same archive renamed for direct install into Claude Desktop / Claude Code, which expect that extension.
 
 For replaying saved Miro API payloads without calling Miro:
 

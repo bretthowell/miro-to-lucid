@@ -1,3 +1,8 @@
+# Runtime dependencies. Floors are tied to current security advisories;
+# do not relax without a fresh advisory pass.
+# See skills/miro-to-lucid/references/security-invariants.md for rationale.
+#   requests>=2.32.4    - GHSA-9hjg-9r4m-mvj7
+#   python-dotenv>=1.2.2 - GHSA-mf9w-mj56-hr94
 python-dotenv>=1.2.2
 requests>=2.32.4
 pytest>=8.0.0

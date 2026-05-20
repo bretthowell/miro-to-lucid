@@ -12,8 +12,10 @@ All notable changes to this project are documented here.
 - Local-first TDD harness with mocked provider behavior.
 - Claude Skill distribution under `skills/miro-to-lucid`.
 - MIT license, provider/use notices, and security disposition.
-- Timestamped skill zip packaging via `make package-skill`.
+- Timestamped skill zip packaging via `make package-skill`, now producing both a canonical `.zip` and a byte-identical `.skill` alias so Claude Desktop / Claude Code installers can consume the artifact directly without renaming.
 - GitHub contribution templates, issue templates, CI workflow, and release workflow.
+- README Quick Start section, `docs/install.md` walkthrough for Claude Desktop / Claude Code / direct Python paths, and an agent-operated opt-in update-check protocol documented in `SKILL.md` and `docs/install.md`.
+- `skills/miro-to-lucid/references/skill-conformance.md` and `skills/miro-to-lucid/references/security-invariants.md` recording the load-bearing skill-shape and security-posture choices in the source so future maintainers do not rewind them without re-review.
 
 ### Security
 
