@@ -14,6 +14,14 @@ See [`SECURITY.md`](SECURITY.md) for the current developer security disposition,
 
 When `https://github.com/bretthowell/miro-to-lucid` is available, downstream contribution work should use a shallow clone such as `git clone --depth 1 https://github.com/bretthowell/miro-to-lucid.git`. A shallow clone can still create branches and submit pull requests; the bundled skill source snapshot is mainly an offline review and operation fallback.
 
+## Contributing And Releases
+
+Contribution guidance lives in [`CONTRIBUTING.md`](CONTRIBUTING.md). Pull requests should include local test evidence and must not include credentials, tokens, run archives, generated Lucid packages, logs, or private board data.
+
+Security audit appendices and risk reviews are handled as good-faith reviewer opinions. They are not certifications or warranties, but plausible user-harm, credential, data-handling, provider-terms, or enterprise-control concerns should be mitigated, documented as residual risk, or answered clearly.
+
+Downloadable skill zips should be generated with `make package-skill` and attached to GitHub Releases. The generated `dist/` directory is intentionally ignored by git.
+
 ## Architecture
 The application acts as a local ETL (Extract, Transform, Load) pipeline:
 1. **Extract (Miro):** Uses the Miro v2 REST API to fetch paginated JSON representations of all objects (shapes, sticky notes, connectors, text) on a user-selected board.
@@ -21,7 +29,7 @@ The application acts as a local ETL (Extract, Transform, Load) pipeline:
 3. **Load (Lucid):** Packages the translated JSON, cached images, and local fidelity report into a `.lucid` archive workflow, then uploads via the Lucid Standard Import API only when a live run is requested.
 
 ## Usage Guide
-This script is designed to be run locally by an end-user on a Mac via the terminal (requires Python 3). 
+This script is designed to be run locally by an end-user on a Mac via the terminal (requires Python 3).
 
 1. **Setup:** Install dependencies (`pip install -r requirements.txt`). Ensure you have client credentials configured (e.g., via a `.env` file) for both Miro and Lucid OAuth apps.
    - `MIRO_CLIENT_ID`
@@ -129,7 +137,7 @@ The companion API notes in [`docs/APIs/lucid.md`](docs/APIs/lucid.md) and [`docs
 
 ### Development Roadmap
 
-Developer-facing planning and implementation records live under [`docs/development/`](docs/development/). Start with the phase 001 retrospective for completed CLI/archive/fidelity work, then the phase 002 web service plan, the web console API contract, and the phase 003 UI/UX plan.
+Developer-facing planning and implementation records live under [`docs/development/`](docs/development/). Start with the phase 001 retrospective for completed CLI/archive/fidelity work, then the phase 002 web service plan, the web console API contract, the phase 003 UI/UX and release-readiness plan, and the phase 004 future roadmap.
 
 ## Module Structure & Signatures
 

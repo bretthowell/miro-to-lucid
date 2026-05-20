@@ -83,6 +83,28 @@ Key results:
 - `[DONE]` Add `Clear` controls to processing/job panels. Clear is intentionally view-local and does not cancel backend work.
 - `[DONE]` Preserve the existing API surface; no destructive local deletion was added.
 
+## Owner Refinement 004: 1.0 Packaging, Governance, And Release Readiness
+
+Capture the final Phase 003 distribution work so Phase 004 can remain a forward-looking roadmap rather than a record of completed 1.0 release hygiene.
+
+Key results:
+
+- `[DONE]` Add MIT licensing at project root and inside the Claude Skill distribution.
+- `[DONE]` Add provider/use notices clarifying that no affiliation, sponsorship, license, endorsement, approval, or warranty by Miro, Lucid, or Lucidchart is implied.
+- `[DONE]` Add a developer security disposition file with UTC frontmatter, version, reviewed source hash, risk posture, findings, residual risks, and mitigations.
+- `[DONE]` Leave room for independent security audit appendices from Gemini, Claude, Codex, and other reviewers without treating those appendices as certifications or warranties.
+- `[DONE]` Package the utility as a Claude Skill under `skills/miro-to-lucid`.
+- `[DONE]` Include skill helper scripts for start, stop, and status checks.
+- `[DONE]` Include source, tests, docs, and developer references in the skill distribution for offline inspection and agent-assisted review.
+- `[DONE]` Add version files and documentation references for `1.0.0-2026-05-20T17:57:46Z`.
+- `[DONE]` Add `make package-skill` and `scripts/build_skill_zip.py` for repeatable timestamped zip builds.
+- `[DONE]` Ensure generated zip filenames replace `:` with `-` while retaining RFC3339 timestamps in package metadata.
+- `[DONE]` Keep generated release zips out of git so GitHub Releases can own downloadable distribution artifacts.
+- `[DONE]` Add a clean local `Release 1.0.0` git commit and rewrite the one-commit local history so private `.ai/agent-track` notes are not retained in reachable history.
+- `[DONE]` Add GitHub contribution infrastructure: contributing guide, changelog, code of conduct, issue templates, pull request template, CI workflow, release workflow, and Dependabot configuration.
+- `[DONE]` Document shallow-clone contribution workflow for `https://github.com/bretthowell/miro-to-lucid` so downstream users can submit pull requests.
+- `[DONE]` Add contribution policy that security audit findings should be handled in good faith: mitigate, document residual risk, or explain non-applicability.
+
 ## Objective 1: Create A Clear Home Page
 
 Give users immediate confidence about what the tool does and what will happen next.

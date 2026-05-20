@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test And Package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Run tests
+        run: pytest
+
+      - name: Check browser JavaScript syntax
+        run: node --check web/static/app.js
+
+      - name: Check package scripts
+        run: python -m py_compile scripts/build_skill_zip.py skills/miro-to-lucid/references/source/scripts/build_skill_zip.py
+
+      - name: Build skill package
+        run: make package-skill PACKAGE_TIMESTAMP="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+
+      - name: Verify package filename is portable
+        run: |
+          archive="$(cat dist/latest-miro-to-lucid-zip.txt)"
+          case "$archive" in
+            *:*) echo "Archive path contains ':' -> $archive"; exit 1 ;;
+          esac
+          test -f "$archive"

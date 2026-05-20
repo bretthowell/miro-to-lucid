@@ -38,6 +38,8 @@ git clone --depth 1 https://github.com/bretthowell/miro-to-lucid.git
 
 Use the bundled snapshot as an offline fallback. Read `references/source-origin.md` before preparing patches or pull requests.
 
+For contribution hygiene, PR expectations, and security-audit handling policy, read `references/source/CONTRIBUTING.md`.
+
 Do not copy or expose `.env`, OAuth tokens, `.migration-runs/`, temp logs, or live migration artifacts unless the user explicitly asks.
 
 ## Start The Web Console

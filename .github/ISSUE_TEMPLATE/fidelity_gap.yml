@@ -1,0 +1,47 @@
+name: Fidelity Gap
+description: Report a Miro-to-Lucid visual or content parity issue.
+title: "[Fidelity]: "
+labels: ["fidelity"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use sanitized examples. Do not attach private board exports, run archives, credentials, or live provider URLs.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What does not match between Miro and the generated Lucid output?
+    validations:
+      required: true
+  - type: checkboxes
+    id: classes
+    attributes:
+      label: Affected Classes
+      options:
+        - label: Content
+        - label: Color
+        - label: Shape
+        - label: Size
+        - label: Position
+        - label: Connector
+        - label: Grouping/container
+        - label: Unsupported fallback
+        - label: Payload/chunking
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Lucid Result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Lucid Result
+    validations:
+      required: true
+  - type: textarea
+    id: replay
+    attributes:
+      label: Local Replay Context
+      description: Provide sanitized fixture details or reproduction steps, not private run archives.
