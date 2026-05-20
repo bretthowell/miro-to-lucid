@@ -39,9 +39,9 @@ The build script produces both:
 - `miro-to-lucid-<version>.zip` - the canonical release artifact. This is what the GitHub Release workflow attaches as the primary download, and what existing scripted consumers expect.
 - `miro-to-lucid-<version>.skill` - a byte-identical copy renamed to `.skill`. This is the extension Anthropic's skill-creator plugin produces and that Claude Desktop / Claude Code skill installers accept directly without a rename step.
 
-Both files must be byte-identical (the CI workflow verifies this with `cmp`). The pointers `dist/latest-miro-to-lucid-zip.txt` and `dist/latest-miro-to-lucid-skill.txt` are written on every build so release tooling and CI can locate either one.
+Both files must be byte-identical (the CI workflow verifies this with `cmp`). A timestamped `SHA256SUMS` manifest is also written so users and agents can verify the archive bytes, and maintainers can optionally attach a detached signature for that manifest. The pointers `dist/latest-miro-to-lucid-zip.txt`, `dist/latest-miro-to-lucid-skill.txt`, and `dist/latest-miro-to-lucid-checksums.txt` are written on every build so release tooling and CI can locate them.
 
-Do not change either filename pattern or pointer name without updating `.github/workflows/release.yml` and `.github/workflows/ci.yml` in the same change.
+Do not change any filename pattern or pointer name without updating `.github/workflows/release.yml` and `.github/workflows/ci.yml` in the same change.
 
 ## Build-time exclusion lists
 

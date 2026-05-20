@@ -42,11 +42,14 @@ jobs:
         run: |
           archive_zip="$(cat dist/latest-miro-to-lucid-zip.txt)"
           archive_skill="$(cat dist/latest-miro-to-lucid-skill.txt)"
+          checksums="$(cat dist/latest-miro-to-lucid-checksums.txt)"
           for archive in "$archive_zip" "$archive_skill"; do
             case "$archive" in
               *:*) echo "Archive path contains ':' -> $archive"; exit 1 ;;
             esac
             test -f "$archive"
           done
+          test -f "$checksums"
           # The .skill alias must be byte-identical to the .zip.
           cmp "$archive_zip" "$archive_skill"
+          (cd dist && shasum -a 256 -c "$(basename "$checksums")")

@@ -100,6 +100,8 @@ For endpoint contracts and the DAG model, read `references/architecture-and-api.
 
 For the load-bearing shape choices that make this project install correctly as an agent skill, read `references/skill-conformance.md`. For the code constructs the SECURITY.md disposition rests on, read `references/security-invariants.md`. Both are stable references; consult them before refactoring SKILL.md frontmatter, the packaging script, the localhost web server, or the provider clients.
 
+For release integrity checks, the Python app does not enforce installation gates. If the user asks, verify downloaded release archives with the published `SHA256SUMS` and optional `SHA256SUMS.sig` using the commands in `references/source/docs/release-signing.md` or `references/source/docs/install.md`.
+
 ## Known Issues And Open Shape
 
 Before deep debugging unexpected behavior, scan:

@@ -27,8 +27,11 @@ PACKAGE_DIST_DIR ?= dist
 PACKAGE_SKILL_DIR ?= skills/miro-to-lucid
 PACKAGE_TIMESTAMP ?=
 PACKAGE_TIMESTAMP_ARG := $(if $(PACKAGE_TIMESTAMP),--timestamp "$(PACKAGE_TIMESTAMP)",)
+SIGNING_PRIVATE_KEY ?=
+SIGNING_PUBLIC_KEY ?= release/signing-public.pem
+SIGNING_PUBLIC_KEY_ARG := $(if $(wildcard $(SIGNING_PUBLIC_KEY)),--public-key "$(SIGNING_PUBLIC_KEY)",)
 
-.PHONY: help web e2e dry-run replay-latest package-skill
+.PHONY: help web e2e dry-run replay-latest package-skill package-skill-signed
 
 help:
 	@echo "Targets:"
@@ -37,6 +40,7 @@ help:
 	@echo "  make dry-run  Run interactive Miro extraction + local .lucid packaging only."
 	@echo "  make replay-latest  Re-run from the latest persistent source snapshot; no Miro/Lucid calls."
 	@echo "  make package-skill  Build timestamped .zip and .skill Claude Skill archives."
+	@echo "  make package-skill-signed SIGNING_PRIVATE_KEY=/path/key.pem  Build and sign checksum manifest."
 	@echo ""
 	@echo "Temp base: $(MAKE_TEST_TEMP_DIR)"
 	@echo "Run archive base: $(MIGRATION_RUNS_DIR)"
@@ -93,3 +97,7 @@ replay-latest:
 
 package-skill:
 	$(PYTHON) scripts/build_skill_zip.py --skill-dir "$(PACKAGE_SKILL_DIR)" --base-version "$(PACKAGE_BASE_VERSION)" --dist-dir "$(PACKAGE_DIST_DIR)" $(PACKAGE_TIMESTAMP_ARG)
+
+package-skill-signed: package-skill
+	@if [[ -z "$(SIGNING_PRIVATE_KEY)" ]]; then echo "Set SIGNING_PRIVATE_KEY=/path/to/encrypted-private-key.pem"; exit 1; fi
+	$(PYTHON) scripts/sign_release_artifacts.py --checksums "$$(cat "$(PACKAGE_DIST_DIR)/latest-miro-to-lucid-checksums.txt")" --private-key "$(SIGNING_PRIVATE_KEY)" $(SIGNING_PUBLIC_KEY_ARG)

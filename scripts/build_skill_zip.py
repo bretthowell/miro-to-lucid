@@ -176,6 +176,26 @@ def hash_tree(root: Path) -> TreeHash:
     return TreeHash(sha256=digest.hexdigest(), file_count=len(files))
 
 
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def write_checksums(dist_dir: Path, filename_version: str, artifacts: list[Path]) -> Path:
+    checksums_path = dist_dir / f"miro-to-lucid-{filename_version}.SHA256SUMS"
+    lines = [
+        f"{file_sha256(path)}  {path.name}"
+        for path in sorted(artifacts, key=lambda item: item.name)
+    ]
+    checksums_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    latest_checksums_path = dist_dir / "latest-miro-to-lucid-checksums.txt"
+    latest_checksums_path.write_text(str(checksums_path) + os.linesep, encoding="utf-8")
+    return checksums_path
+
+
 def zip_info(arcname: str, source: Path | None = None) -> ZipInfo:
     info = ZipInfo(arcname)
     if source is not None:
@@ -245,6 +265,11 @@ def build_zip(
     # Produce a byte-identical .skill alias for Claude Desktop / Claude Code
     # installers. The .zip remains the canonical GitHub release artifact.
     shutil.copyfile(archive_path, skill_alias_path)
+    checksums_path = write_checksums(
+        dist_dir,
+        filename_version,
+        [archive_path, skill_alias_path],
+    )
 
     latest_zip_path = dist_dir / "latest-miro-to-lucid-zip.txt"
     latest_zip_path.write_text(str(archive_path) + os.linesep, encoding="utf-8")
@@ -255,6 +280,7 @@ def build_zip(
     print(f"Files hashed: {source_hash.file_count}")
     print(f"Archive (zip):   {archive_path}")
     print(f"Archive (skill): {skill_alias_path}")
+    print(f"Checksums:       {checksums_path}")
     print(f"Latest pointers: {latest_zip_path}, {latest_skill_path}")
     return archive_path
 

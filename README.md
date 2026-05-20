@@ -52,7 +52,7 @@ Before relying on an older bundled security disposition, reviewers should check 
 
 Known engineering defects, fidelity gaps, and intentionally unsupported features are tracked in the skill-resident knowledge base. Start with [`BACKLOG.md`](BACKLOG.md), [`FIDELITY-GAPS.md`](FIDELITY-GAPS.md), and [`UNSUPPORTED.md`](UNSUPPORTED.md).
 
-Downloadable release archives should be generated with `make package-skill` and attached to GitHub Releases. Each run produces both a `.zip` (canonical) and a byte-identical `.skill` alias so users can install directly into a Claude harness. The generated `dist/` directory is intentionally ignored by git.
+Downloadable release archives should be generated with `make package-skill` and attached to GitHub Releases. Each run produces both a `.zip` (canonical), a byte-identical `.skill` alias, and a `SHA256SUMS` checksum manifest. Maintainers can optionally sign the checksum manifest for release verification; see [`docs/release-signing.md`](docs/release-signing.md). The generated `dist/` directory is intentionally ignored by git.
 
 ## Contact And Support
 
@@ -146,7 +146,7 @@ Build a timestamped Claude Skill distributable with:
 make package-skill
 ```
 
-Each package run writes both `dist/miro-to-lucid-1.0.0-<UTC timestamp with ':' replaced by '-'>.zip` and a byte-identical `dist/miro-to-lucid-1.0.0-<UTC timestamp with ':' replaced by '-'>.skill`, and records the latest paths in `dist/latest-miro-to-lucid-zip.txt` and `dist/latest-miro-to-lucid-skill.txt`. The `.zip` is the canonical release artifact and continues to work with every existing tool. The `.skill` is the same archive renamed for direct install into Claude Desktop / Claude Code, which expect that extension.
+Each package run writes both `dist/miro-to-lucid-1.0.0-<UTC timestamp with ':' replaced by '-'>.zip` and a byte-identical `dist/miro-to-lucid-1.0.0-<UTC timestamp with ':' replaced by '-'>.skill`, plus a matching `SHA256SUMS` manifest. It records the latest paths in `dist/latest-miro-to-lucid-zip.txt`, `dist/latest-miro-to-lucid-skill.txt`, and `dist/latest-miro-to-lucid-checksums.txt`. The `.zip` is the canonical release artifact and continues to work with every existing tool. The `.skill` is the same archive renamed for direct install into Claude Desktop / Claude Code, which expect that extension.
 
 For replaying saved Miro API payloads without calling Miro:
 

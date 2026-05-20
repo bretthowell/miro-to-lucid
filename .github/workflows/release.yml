@@ -36,8 +36,10 @@ jobs:
           make package-skill PACKAGE_TIMESTAMP="$timestamp"
           archive_zip="$(cat dist/latest-miro-to-lucid-zip.txt)"
           archive_skill="$(cat dist/latest-miro-to-lucid-skill.txt)"
+          checksums="$(cat dist/latest-miro-to-lucid-checksums.txt)"
           echo "archive_zip=$archive_zip" >> "$GITHUB_OUTPUT"
           echo "archive_skill=$archive_skill" >> "$GITHUB_OUTPUT"
+          echo "checksums=$checksums" >> "$GITHUB_OUTPUT"
 
       - name: Create or update GitHub Release
         env:
@@ -46,10 +48,18 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           archive_zip="${{ steps.package.outputs.archive_zip }}"
           archive_skill="${{ steps.package.outputs.archive_skill }}"
+          checksums="${{ steps.package.outputs.checksums }}"
+          assets=("$archive_zip" "$archive_skill" "$checksums")
+          if [[ -f "$checksums.sig" ]]; then
+            assets+=("$checksums.sig")
+          fi
+          if [[ -f "release/signing-public.pem" ]]; then
+            assets+=("release/signing-public.pem")
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" "$archive_zip" "$archive_skill" --clobber
+            gh release upload "$tag" "${assets[@]}" --clobber
           else
-            gh release create "$tag" "$archive_zip" "$archive_skill" \
+            gh release create "$tag" "${assets[@]}" \
               --title "$tag" \
               --notes "Generated Claude Skill distribution for $tag. The .zip and .skill files are byte-identical; the .skill alias is provided for direct Claude Desktop / Claude Code install."
           fi

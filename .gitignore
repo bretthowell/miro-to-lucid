@@ -9,3 +9,6 @@ __pycache__/
 .miro-to-lucid-server.pid
 .miro-to-lucid-server.log
 dist/
+release/*private*.pem
+*.private.pem
+*.key

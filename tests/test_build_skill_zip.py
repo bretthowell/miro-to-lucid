@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -41,12 +42,27 @@ def test_build_zip_composes_clean_source_snapshot_and_skill_alias(tmp_path):
     assert archive_path.exists()
     assert skill_alias_path.exists()
     assert archive_path.read_bytes() == skill_alias_path.read_bytes()
+    checksums_path = archive_path.with_name("miro-to-lucid-1.0.0-2026-05-20T20-30-00Z.SHA256SUMS")
+    assert checksums_path.exists()
     assert (dist_dir / "latest-miro-to-lucid-zip.txt").read_text(encoding="utf-8").strip() == str(
         archive_path
     )
     assert (
         dist_dir / "latest-miro-to-lucid-skill.txt"
     ).read_text(encoding="utf-8").strip() == str(skill_alias_path)
+    assert (
+        dist_dir / "latest-miro-to-lucid-checksums.txt"
+    ).read_text(encoding="utf-8").strip() == str(checksums_path)
+    checksums = checksums_path.read_text(encoding="utf-8")
+    assert f"  {archive_path.name}" in checksums
+    assert f"  {skill_alias_path.name}" in checksums
+    subprocess.run(
+        ["shasum", "-a", "256", "-c", checksums_path.name],
+        cwd=dist_dir,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
 
     with ZipFile(archive_path) as archive:
         names = set(archive.namelist())
