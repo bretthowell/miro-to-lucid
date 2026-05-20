@@ -23,18 +23,24 @@ def require_openssl() -> str:
 
 def sign_checksums(checksums_path: Path, private_key: Path, openssl: str) -> Path:
     signature_path = checksums_path.with_name(checksums_path.name + ".sig")
-    run(
-        [
-            openssl,
-            "dgst",
-            "-sha256",
-            "-sign",
-            str(private_key),
-            "-out",
-            str(signature_path),
-            str(checksums_path),
-        ]
-    )
+    pending_signature_path = checksums_path.with_name(signature_path.name + ".tmp")
+    try:
+        run(
+            [
+                openssl,
+                "dgst",
+                "-sha256",
+                "-sign",
+                str(private_key),
+                "-out",
+                str(pending_signature_path),
+                str(checksums_path),
+            ]
+        )
+    except Exception:
+        pending_signature_path.unlink(missing_ok=True)
+        raise
+    pending_signature_path.replace(signature_path)
     latest_signature_path = checksums_path.parent / "latest-miro-to-lucid-signature.txt"
     latest_signature_path.write_text(str(signature_path) + "\n", encoding="utf-8")
     return signature_path
