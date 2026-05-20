@@ -12,7 +12,13 @@ Use this directory when something is not translated because the provider API doe
 
 ## Miro Features
 
-No entries yet.
+- [MIRO-001](MIRO-001-kanban-native-behavior.md) - `translator/shape_mapper.py:169-180` - native kanban lanes and behavior are approximated
+- [MIRO-002](MIRO-002-card-native-metadata.md) - `translator/shape_mapper.py:119-130` - cards become rectangles with limited custom data
+- [MIRO-003](MIRO-003-doc-native-behavior.md) - `translator/shape_mapper.py:182-193` - docs flatten into rectangle text
+- [MIRO-004](MIRO-004-widget-stack-internals.md) - `translator/shape_mapper.py:206-215` - widget stack internals are not exposed by replay payloads
+- [MIRO-005](MIRO-005-people-widget-avatars.md) - `translator/shape_mapper.py:239-248` - people widget names and avatars are not translated
+- [MIRO-006](MIRO-006-spinner-interactivity.md) - `translator/shape_mapper.py:217-226` - spinner behavior is represented as a static circle
+- [MIRO-007](MIRO-007-alignment-scale-behavior.md) - `translator/shape_mapper.py:228-237` - alignment scale behavior is represented as a static rectangle
 
 ## Lucid Features
 

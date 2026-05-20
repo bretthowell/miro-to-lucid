@@ -3,3 +3,6 @@ contact_links:
   - name: Security-sensitive concern
     url: https://github.com/bretthowell/miro-to-lucid/security/advisories/new
     about: Use GitHub private vulnerability reporting when the repository enables it.
+  - name: Professional contact
+    url: https://www.linkedin.com/in/bretthowell1/
+    about: For professional context or non-project contact with Brett Howell. Use issues for project support.

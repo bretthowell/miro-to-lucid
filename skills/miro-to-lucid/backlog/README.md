@@ -12,11 +12,36 @@ Use this directory for engineering defects, edge cases, refactors, and code-qual
 
 ## Open - trivial fixes
 
-No entries yet.
+- [BACKLOG-001](BACKLOG-001-state-secrets-shadow.md) - `web/state.py:134` - local `secrets` shadows stdlib module
+- [BACKLOG-002](BACKLOG-002-translator-dead-id-allocation.md) - `translator/core.py:308,369` - LucidLine id allocated then overwritten one line later
+- [BACKLOG-003](BACKLOG-003-packager-empty-image-names.md) - `lucid/packager.py:33-37` - dot/dotdot/empty image filenames not rejected
+- [BACKLOG-004](BACKLOG-004-config-env-parse-errors.md) - `config.py:50-61` - malformed env values raise raw ValueError out of load_config
+- [BACKLOG-005](BACKLOG-005-oauth-bind-error-leak.md) - `auth/local_server.py:115` - port conflict surfaces as raw OSError stack
+- [BACKLOG-006](BACKLOG-006-content-length-parse.md) - `web/server.py:664` - non-numeric Content-Length yields 500 instead of 400
+- [BACKLOG-007](BACKLOG-007-image-redirect-rewrite.md) - `miro/extractor.py:50` - image URL redirect rewrite is a literal substring swap
+- [BACKLOG-008](BACKLOG-008-oauth-session-id-counter.md) - `web/server.py:152` - session_id uses len() as counter (collision after pruning)
+- [BACKLOG-009](BACKLOG-009-report-regex-coupling.md) - `web/run_index.py:75-78` - run-summary parser regexes against text report
+- [BACKLOG-010](BACKLOG-010-web-server-unused-imports.md) - `web/server.py:18` - unused typing imports `Callable`, `Dict`
 
 ## Open - substantial / edge cases
 
-No entries yet.
+- [BACKLOG-011](BACKLOG-011-job-state-unbounded-growth.md) - `web/jobs.py`, `web/server.py:116` - JobManager and OAuth sessions grow without bound
+- [BACKLOG-012](BACKLOG-012-job-traceback-in-response.md) - `web/jobs.py:138-144` - full Python traceback embedded in job error JSON
+- [BACKLOG-013](BACKLOG-013-absolute-center-cycle-detection.md) - `translator/core.py:205-227` - parent-chain recursion has no cycle detection
+- [BACKLOG-014](BACKLOG-014-kanban-layout-zero-sentinel.md) - `translator/core.py:258` - kanban card layout uses (0,0) as "unset" sentinel
+- [BACKLOG-015](BACKLOG-015-extractor-mutates-items.md) - `miro/extractor.py:62-67` - image caching mutates MiroItem.raw in place
+- [BACKLOG-016](BACKLOG-016-replay-image-size-guard.md) - `miro/replay.py:90-95` - replay loader reads all images/* with no size cap
+- [BACKLOG-017](BACKLOG-017-host-check-non-get-post.md) - `web/server.py` - Host header validation only runs on GET/POST
+- [BACKLOG-018](BACKLOG-018-run-id-validation-symmetry.md) - `web/server.py`, `web/run_index.py:296` - run-ID validated at different layers for GET vs POST
+- [BACKLOG-019](BACKLOG-019-config-update-payload-validation.md) - `web/state.py:save_config_update` - malformed payloads silently accepted
+- [BACKLOG-020](BACKLOG-020-list-boards-blocking.md) - `web/server.py:list_boards` - synchronous Miro pagination blocks the GET handler
+- [BACKLOG-021](BACKLOG-021-board-select-out-of-range.md) - `main.py:207-215` - CLI out-of-range numeric input is treated as a literal board ID
+- [BACKLOG-022](BACKLOG-022-oauth-port-silent-override.md) - `web/server.py` - user-saved OAuth redirect port is silently overridden
+- [BACKLOG-023](BACKLOG-023-visual-fixture-coverage.md) - `docs/development/phase-004-future-roadmap.md:21` - visual fixture boards do not yet cover each major mapping class
+- [BACKLOG-024](BACKLOG-024-mapper-specific-regressions.md) - `docs/development/phase-004-future-roadmap.md:22` - mapper-specific fidelity regressions need focused tests
+- [BACKLOG-025](BACKLOG-025-report-snapshot-regressions.md) - `docs/development/phase-004-future-roadmap.md:24` - fidelity reports are not snapshot-tested per fixture
+- [BACKLOG-026](BACKLOG-026-provider-error-class-tests.md) - `docs/development/phase-004-future-roadmap.md:72` - provider error classes need systematic tests
+- [BACKLOG-027](BACKLOG-027-granular-job-progress.md) - `docs/development/design-inputs/phase-003-designer-handoff.md:12-13` - long-running jobs expose coarse progress lines only
 
 ## Tracked in GitHub
 

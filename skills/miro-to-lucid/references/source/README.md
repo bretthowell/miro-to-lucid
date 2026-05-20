@@ -12,6 +12,8 @@ The software is provided without warranty, express or implied. The bundled skill
 
 See [`SECURITY.md`](SECURITY.md) for the current developer security disposition, reviewed source hash, and residual risk statement.
 
+Maintained by [Brett Howell](https://www.linkedin.com/in/bretthowell1/), an independent developer. Project support, bugs, fidelity gaps, and contributions should go through GitHub Issues and Pull Requests. For professional context or direct non-project contact, use LinkedIn.
+
 When `https://github.com/bretthowell/miro-to-lucid` is available, downstream contribution work should use a shallow clone such as `git clone --depth 1 https://github.com/bretthowell/miro-to-lucid.git`. A shallow clone can still create branches and submit pull requests; the bundled skill source snapshot is mainly an offline review and operation fallback.
 
 ## Contributing And Releases
@@ -25,6 +27,16 @@ Before relying on an older bundled security disposition, reviewers should check 
 Known engineering defects, fidelity gaps, and intentionally unsupported features are tracked in the skill-resident knowledge base. Start with [`BACKLOG.md`](BACKLOG.md), [`FIDELITY-GAPS.md`](FIDELITY-GAPS.md), and [`UNSUPPORTED.md`](UNSUPPORTED.md).
 
 Downloadable skill zips should be generated with `make package-skill` and attached to GitHub Releases. The generated `dist/` directory is intentionally ignored by git.
+
+## Contact And Support
+
+- Project bugs, feature requests, and fidelity gaps: use GitHub Issues.
+- Contributions: open a Pull Request and follow [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- Security-sensitive reports: use GitHub private vulnerability reporting if enabled for this repository.
+- Professional contact: [Brett Howell on LinkedIn](https://www.linkedin.com/in/bretthowell1/).
+- Support ongoing maintenance: [Buy Me a Coffee](https://buymeacoffee.com/bretthowell).
+
+Please do not include OAuth tokens, `.env` files, migration archives, private board data, generated Lucid packages, screenshots of confidential boards, or provider credentials in public issues or pull requests.
 
 ## Architecture
 The application acts as a local ETL (Extract, Transform, Load) pipeline:

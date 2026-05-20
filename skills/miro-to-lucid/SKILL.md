@@ -11,6 +11,8 @@ This skill operates a local-only Python utility that migrates Miro boards to Luc
 
 Copyright 2026 Brett Howell. Licensed under the MIT License in `LICENSE`. Read `SECURITY.md` for the current developer security disposition and source hash.
 
+Project support, bugs, fidelity gaps, and contributions should go through GitHub Issues and Pull Requests after publication. Professional non-project contact is Brett Howell on LinkedIn: <https://www.linkedin.com/in/bretthowell1/>.
+
 ## Invocation Notice
 
 In the first exchange, keep the notice brief and practical:

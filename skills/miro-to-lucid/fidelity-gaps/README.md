@@ -12,7 +12,13 @@ Use the same taxonomy as the GitHub fidelity issue template: `content`, `color`,
 
 ## Open
 
-No entries yet.
+- [FID-001](FID-001-text-block-style-dropped.md) - `translator/shape_mapper.py:315-316` - Lucid text blocks intentionally drop style fields
+- [FID-002](FID-002-rotated-frame-container-fallback.md) - `translator/shape_mapper.py:317-319` - rotated frames become rectangles instead of containers
+- [FID-003](FID-003-transparent-colors-white.md) - `translator/style_mapper.py:34-35` - transparent colors normalize to white
+- [FID-004](FID-004-image-url-durability.md) - `translator/shape_mapper.py:145-157` - URL-only images may not remain durable after import
+- [FID-005](FID-005-connector-endpoint-defaulting.md) - `translator/core.py:131-135` - connectors without endpoint positions leave terminal placement to Lucid
+- [FID-006](FID-006-rich-text-renderer-normalization.md) - `docs/development/phase-001-retrospective.md:102` - rich text may normalize fonts, padding, wrapping, and HTML details
+- [FID-007](FID-007-group-layer-rendering-unknown.md) - `docs/APIs/lucid-standard-import-reference.md:171-174` - group/layer JSON validates locally but exact editor behavior requires Lucid rendering
 
 ## Tracked in GitHub
 
