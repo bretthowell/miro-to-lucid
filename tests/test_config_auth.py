@@ -15,11 +15,19 @@ def test_load_config_uses_architect_approved_defaults():
 
     assert config.oauth_redirect_host == "localhost"
     assert config.oauth_redirect_port == 8765
+    assert config.miro_api_base_url == "https://api.miro.com"
+    assert config.miro_allowed_resource_hosts == ""
     assert config.lucid_json_safe_limit_bytes == 1_500_000
     assert config.lucid_json_hard_limit_bytes == 2_000_000
     assert config.lucid_max_chunks == 5
     assert config.migration_runs_dir == ".migration-runs"
     assert config.env_file_path == ".env"
+
+
+def test_load_config_reads_miro_allowed_resource_hosts():
+    config = load_config({"MIRO_ALLOWED_RESOURCE_HOSTS": "api.miro.com,cdn.example"})
+
+    assert config.miro_allowed_resource_hosts == "api.miro.com,cdn.example"
 
 
 def test_write_env_value_adds_and_updates_key(tmp_path):

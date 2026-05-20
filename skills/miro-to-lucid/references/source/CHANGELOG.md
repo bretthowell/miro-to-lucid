@@ -19,6 +19,10 @@ All notable changes to this project are documented here.
 
 - Added localhost bind/Host checks, write-token protection for mutating web API routes, OAuth state validation, masked credential state, and gitignore rules for local secrets and generated artifacts.
 
+### Resolved From Backlog
+
+- None in this release.
+
 ### Notes
 
 - Release artifacts are generated, not committed. Use GitHub Releases for downloadable zips.

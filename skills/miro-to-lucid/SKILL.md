@@ -96,6 +96,25 @@ For operational details, read `references/operations.md`.
 
 For endpoint contracts and the DAG model, read `references/architecture-and-api.md`.
 
+## Known Issues And Open Shape
+
+Before deep debugging unexpected behavior, scan:
+
+- `backlog/README.md`: known engineering defects, edge cases, and refactors. Match by file path or symptom.
+- `fidelity-gaps/README.md`: known visual translation losses. Match by visual class such as content, color, shape, size, position, connector, grouping, unsupported fallback, or payload/chunking.
+- `unsupported/README.md`: features deliberately not translated, with rationale and workarounds.
+
+If you identify a new finding while working with this skill, add one short file under the appropriate directory using that directory's format, append a one-line index entry, and submit it back through a pull request. Do not overwrite existing entries or include private board data, tokens, logs, or run archives.
+
+## Security Posture Refresh
+
+If the user asks for a security posture, risk review, or enterprise readiness check, do not rely only on the bundled `SECURITY.md` date. First inspect the current checkout and dependency set:
+
+- Read `requirements.txt` and compare runtime dependencies against current public advisories from GitHub Security Advisories, OSV, PyPI, or the user's approved source.
+- Check whether installed package versions are older than the dependency floors. This distribution does not vendor runtime Python dependencies; they are installed from `requirements.txt`.
+- Review local network behavior, token storage, `.env` handling, OAuth callbacks, and generated run artifacts before making a risk statement.
+- If network access is unavailable, state that advisory freshness could not be verified and base the opinion only on the bundled source and local package versions.
+
 ## Fidelity Refinement Loop
 
 Keep remote service calls scarce. Improve visual parity locally first:

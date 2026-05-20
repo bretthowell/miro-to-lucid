@@ -42,3 +42,7 @@ body:
     attributes:
       label: Sanitized Logs Or Report Excerpt
       description: Remove secrets, board content, and customer identifiers before posting.
+  - type: markdown
+    attributes:
+      value: |
+        Maintainers: once triaged, mirror accepted engineering findings into `skills/miro-to-lucid/backlog/` so the skill carries the known issue forward offline.

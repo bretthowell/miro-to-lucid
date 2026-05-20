@@ -90,6 +90,7 @@ def test_state_and_config_mask_secrets_and_use_localhost(tmp_path):
     assert state["redirect"]["miro_callback_url"] == "http://localhost:8765/auth/miro/callback"
     assert state["config"]["env_file"] == str(tmp_path / ".env")
     assert state["config"]["migration_runs_dir"] == str(tmp_path / "runs")
+    assert state["config"]["miro_allowed_resource_hosts"] == ""
     assert "credentials" in state["config"]
     assert "schema" not in state["config"]
     assert "values" not in state["config"]
@@ -108,7 +109,10 @@ def test_post_config_writes_env_without_exposing_secret(tmp_path):
 
     state = service.post_config(
         {
-            "values": {"migration_runs_dir": str(tmp_path / "custom-runs")},
+            "values": {
+                "migration_runs_dir": str(tmp_path / "custom-runs"),
+                "miro_allowed_resource_hosts": "api.miro.com,cdn.example",
+            },
             "secrets": {"miro_client_id": "new-client", "miro_client_secret": "new-secret"},
         }
     )
@@ -116,6 +120,7 @@ def test_post_config_writes_env_without_exposing_secret(tmp_path):
     env_text = (tmp_path / ".env").read_text(encoding="utf-8")
     assert "MIRO_CLIENT_ID=new-client" in env_text
     assert "MIRO_CLIENT_SECRET=new-secret" in env_text
+    assert "MIRO_ALLOWED_RESOURCE_HOSTS=api.miro.com,cdn.example" in env_text
     assert "MIGRATION_RUNS_DIR=" in env_text
     assert "new-secret" not in json.dumps(state)
     assert state["storage"]["writable"] is True

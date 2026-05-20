@@ -264,6 +264,7 @@ Response:
     "env_file": ".env",
     "migration_runs_dir": ".migration-runs",
     "make_test_temp_dir": "/private/tmp/middleware-miro-lucid-make",
+    "miro_allowed_resource_hosts": "",
     "lucid_json_safe_limit_bytes": 1500000,
     "lucid_json_hard_limit_bytes": 2000000,
     "lucid_max_chunks": 5,
@@ -360,6 +361,7 @@ Response:
     "oauth_redirect_port": 8765,
     "migration_runs_dir": ".migration-runs",
     "make_test_temp_dir": "/private/tmp/middleware-miro-lucid-make",
+    "miro_allowed_resource_hosts": "",
     "lucid_json_safe_limit_bytes": 1500000,
     "lucid_json_hard_limit_bytes": 2000000
   },
@@ -387,7 +389,8 @@ Request:
   "values": {
     "oauth_redirect_port": 8765,
     "migration_runs_dir": ".migration-runs",
-    "make_test_temp_dir": "/private/tmp/middleware-miro-lucid-make"
+    "make_test_temp_dir": "/private/tmp/middleware-miro-lucid-make",
+    "miro_allowed_resource_hosts": "api.miro.com,cdn.example"
   },
   "secrets": {
     "miro_client_id": "client-id",

@@ -531,6 +531,7 @@ def _load_board(args: argparse.Namespace, config: AppConfig) -> MiroBoardModel:
         miro_token,
         base_url=config.miro_api_base_url,
         timeout_seconds=config.request_timeout_seconds,
+        allowed_resource_hosts=config.miro_allowed_resource_hosts,
     )
     board_id = _select_board(miro_client, getattr(args, "board_id", None))
     print(f"Extracting Miro board {board_id}...")

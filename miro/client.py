@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 import time
-from typing import Any, Dict, List, Optional
-from urllib.parse import urljoin
+from typing import Any, Dict, Iterable, List, Optional, Set
+from urllib.parse import urljoin, urlparse
 
 import requests
 
@@ -19,18 +19,81 @@ class MiroClient:
         timeout_seconds: float = 30.0,
         max_retries: int = 3,
         backoff_seconds: float = 0.5,
+        allowed_resource_hosts: Optional[Iterable[str] | str] = None,
     ):
         self.token = token
         self.base_url = base_url.rstrip("/")
-        self.session = session or requests.Session()
+        self.api_origin = self._origin(self.base_url, "Miro API base URL")
+        if session is None:
+            session = requests.Session()
+            session.trust_env = False
+        self.session = session
         self.timeout_seconds = timeout_seconds
         self.max_retries = max_retries
         self.backoff_seconds = backoff_seconds
+        self.allowed_resource_hosts = self._resource_hosts(allowed_resource_hosts)
 
-    def _url(self, path_or_url: str) -> str:
-        if path_or_url.startswith("http://") or path_or_url.startswith("https://"):
+    @staticmethod
+    def _parsed_absolute_url(path_or_url: str, purpose: str):
+        parsed = urlparse(path_or_url)
+        if parsed.scheme or parsed.netloc:
+            if parsed.scheme != "https" or not parsed.netloc:
+                raise ApiError(f"Miro {purpose} URL must be absolute HTTPS: {path_or_url}")
+            if parsed.username or parsed.password:
+                raise ApiError(f"Miro {purpose} URL must not include credentials: {path_or_url}")
+            return parsed
+        return None
+
+    @classmethod
+    def _origin(cls, url: str, purpose: str) -> tuple[str, str]:
+        parsed = cls._parsed_absolute_url(url, purpose)
+        if parsed is None:
+            raise ApiError(f"Miro {purpose} URL must be absolute HTTPS: {url}")
+        return parsed.scheme, parsed.netloc.lower()
+
+    @classmethod
+    def _host(cls, url: str, purpose: str) -> str:
+        parsed = cls._parsed_absolute_url(url, purpose)
+        if parsed is None or not parsed.hostname:
+            raise ApiError(f"Miro {purpose} URL must include a host: {url}")
+        return parsed.hostname.lower()
+
+    def _resource_hosts(self, allowed_resource_hosts: Optional[Iterable[str] | str]) -> Set[str]:
+        hosts = {self._host(self.base_url, "API base")}
+        if not allowed_resource_hosts:
+            return hosts
+        values: Iterable[str]
+        if isinstance(allowed_resource_hosts, str):
+            values = allowed_resource_hosts.split(",")
+        else:
+            values = allowed_resource_hosts
+        for value in values:
+            candidate = str(value).strip()
+            if not candidate:
+                continue
+            parsed = urlparse(candidate if "://" in candidate else f"https://{candidate}")
+            host = parsed.hostname
+            if host:
+                hosts.add(host.lower())
+        return hosts
+
+    def _absolute_https_url(self, path_or_url: str, purpose: str) -> str:
+        if self._parsed_absolute_url(path_or_url, purpose) is not None:
             return path_or_url
         return urljoin(f"{self.base_url}/", path_or_url.lstrip("/"))
+
+    def _api_url(self, path_or_url: str) -> str:
+        url = self._absolute_https_url(path_or_url, "API")
+        if self._origin(url, "API") != self.api_origin:
+            raise ApiError(f"Refusing untrusted Miro API URL outside configured origin: {url}")
+        return url
+
+    def _resource_url(self, path_or_url: str) -> str:
+        url = self._absolute_https_url(path_or_url, "resource")
+        host = self._host(url, "resource")
+        if host not in self.allowed_resource_hosts:
+            raise ApiError(f"Refusing untrusted Miro resource host: {host}")
+        return url
 
     def _request(
         self,
@@ -38,7 +101,7 @@ class MiroClient:
         path_or_url: str,
         params: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
-        url = self._url(path_or_url)
+        url = self._api_url(path_or_url)
         headers = {
             "Authorization": f"Bearer {self.token}",
             "Accept": "application/json",
@@ -67,7 +130,7 @@ class MiroClient:
 
     def get_binary(self, path_or_url: str) -> tuple[bytes, str]:
         """Fetch a binary Miro resource with the current bearer token."""
-        url = self._url(path_or_url)
+        url = self._resource_url(path_or_url)
         headers = {
             "Authorization": f"Bearer {self.token}",
             "Accept": "image/*,*/*",

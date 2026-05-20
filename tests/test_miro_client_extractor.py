@@ -34,6 +34,53 @@ def test_miro_client_paginates_items_with_links_next():
     assert session.calls[1]["url"].endswith("cursor=next")
 
 
+def test_miro_client_rejects_pagination_outside_api_origin():
+    session = FakeSession(
+        [
+            FakeResponse(
+                200,
+                {
+                    "data": [miro_item("a")],
+                    "links": {"next": "https://attacker.example/v2/boards/b/items"},
+                },
+            )
+        ]
+    )
+    client = MiroClient("token", session=session)
+
+    with pytest.raises(ApiError, match="untrusted Miro API URL"):
+        client.get_board_items("board")
+
+    assert len(session.calls) == 1
+    assert session.calls[0]["headers"]["Authorization"] == "Bearer token"
+
+
+def test_miro_client_rejects_non_https_absolute_api_urls():
+    session = FakeSession(
+        [
+            FakeResponse(
+                200,
+                {
+                    "data": [miro_item("a")],
+                    "links": {"next": "http://api.miro.com/v2/boards/b/items"},
+                },
+            )
+        ]
+    )
+    client = MiroClient("token", session=session)
+
+    with pytest.raises(ApiError, match="absolute HTTPS"):
+        client.get_board_items("board")
+
+    assert len(session.calls) == 1
+
+
+def test_miro_client_created_sessions_ignore_netrc_and_proxy_env():
+    client = MiroClient("token")
+
+    assert client.session.trust_env is False
+
+
 def test_miro_client_fetches_connectors_from_dedicated_endpoint():
     session = FakeSession([FakeResponse(200, {"data": [{"id": "c1"}]})])
     client = MiroClient("token", session=session)
@@ -52,7 +99,42 @@ def test_miro_client_fetches_binary_resource():
 
     assert content == b"png"
     assert content_type == "image/png"
+    assert session.calls[0]["headers"]["Authorization"] == "Bearer token"
     assert session.calls[0]["headers"]["Accept"] == "image/*,*/*"
+
+
+def test_miro_client_fetches_binary_resource_from_allowed_host():
+    session = FakeSession([FakeResponse(200, {}, {"Content-Type": "image/png"}, content=b"png")])
+    client = MiroClient(
+        "token",
+        session=session,
+        allowed_resource_hosts="cdn.example, images.example",
+    )
+
+    content, _ = client.get_binary("https://cdn.example/image")
+
+    assert content == b"png"
+    assert session.calls[0]["headers"]["Authorization"] == "Bearer token"
+
+
+def test_miro_client_rejects_binary_resource_from_untrusted_host():
+    session = FakeSession([FakeResponse(200, {}, {"Content-Type": "image/png"}, content=b"png")])
+    client = MiroClient("token", session=session)
+
+    with pytest.raises(ApiError, match="untrusted Miro resource host"):
+        client.get_binary("https://attacker.example/image")
+
+    assert session.calls == []
+
+
+def test_miro_client_rejects_non_https_binary_resource():
+    session = FakeSession([FakeResponse(200, {}, {"Content-Type": "image/png"}, content=b"png")])
+    client = MiroClient("token", session=session)
+
+    with pytest.raises(ApiError, match="absolute HTTPS"):
+        client.get_binary("http://api.miro.com/image")
+
+    assert session.calls == []
 
 
 def test_miro_client_retries_rate_limit(monkeypatch):
@@ -133,6 +215,30 @@ def test_extract_board_caches_image_assets_and_refs():
     assert board.items[0].data["imageRef"] == "image-1.png"
     assert board.image_assets == {"image-1.png": b"png-bytes"}
     assert session.calls[-1]["url"].endswith("redirect=true")
+
+
+def test_extract_board_preserves_untrusted_image_url_without_fetching():
+    image_item = miro_item(
+        "image-1",
+        item_type="image",
+        data={"imageUrl": "https://attacker.example/image.png"},
+    )
+    session = FakeSession(
+        [
+            FakeResponse(200, {"id": "board", "name": "Roadmap"}),
+            FakeResponse(200, {"data": [image_item]}),
+            FakeResponse(200, {"data": []}),
+        ]
+    )
+    client = MiroClient("token", session=session)
+
+    board = extract_board(client, "board")
+
+    assert "imageRef" not in board.items[0].data
+    assert board.items[0].data["imageUrl"] == "https://attacker.example/image.png"
+    assert board.image_assets == {}
+    assert "Refusing untrusted Miro resource host" in board.warnings[0]
+    assert len(session.calls) == 3
 
 
 def test_source_snapshot_and_replay_preserve_image_assets(tmp_path):

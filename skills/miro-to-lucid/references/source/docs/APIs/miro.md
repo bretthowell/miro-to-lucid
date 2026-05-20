@@ -33,12 +33,12 @@ To get the structural data, we use the v2 Items endpoint.
 
 - **Endpoint:** `GET https://api.miro.com/v2/boards/{board_id}/items`
 - **Headers:** `Authorization: Bearer {ACCESS_TOKEN}`
-- **Pagination:** The endpoint returns a `cursor`. If `links.next` is present or a `cursor` is provided, subsequent requests must include `?cursor={cursor}` to fetch all items. Limit is up to 50 per request.
+- **Pagination:** The endpoint returns a `cursor`. If `links.next` is present or a `cursor` is provided, subsequent requests must include `?cursor={cursor}` to fetch all items. Limit is up to 50 per request. Absolute `links.next` URLs must remain on the configured HTTPS Miro API origin before the bearer token is attached.
 
 Connectors are fetched separately through:
 
 - **Endpoint:** `GET https://api.miro.com/v2/boards/{board_id}/connectors`
-- **Pagination:** Same cursor/`links.next` handling as items.
+- **Pagination:** Same cursor/`links.next` handling as items, including same-origin HTTPS validation for absolute `links.next` URLs.
 - **Connector model:** Miro v2 connectors have `start`/`end` item endpoints, optional endpoint `position` or `snapTo`, a `shape` such as `straight`, `elbowed`, or `curved`, optional captions, and style fields such as stroke color, width, style, and caps. The local fixture `tests/fixtures/miro-connector-board` exercises the subset currently translated.
 
 ### Data Schema (Item Object)
@@ -79,5 +79,5 @@ The response contains a `data` array of items. Each item has a base structure:
 - **Rate Limiting:** Level 2 (approx. 20 requests/second). The script must implement retry/backoff logic.
 - **Unsupported Items:** Complex widgets (e.g., Kanban boards, native mindmaps) may return as `type: "unsupported_item"` or missing structural components, representing a potential loss of fidelity.
 - **Coordinate Origin Mapping:** Miro calculates coordinates from the `center` of an object by default, which must be mathematically translated to map to Lucid's top-left origin requirement.
-- **Image Durability:** Image items can reference private Miro resource URLs. The extractor fetches image bytes with the current bearer token when possible, writes them under `source-miro/images/`, and injects `data.imageRef` so replay and Lucid packaging do not depend on Miro serving that URL later.
+- **Image Durability:** Image items can reference private Miro resource URLs. The extractor fetches image bytes with the current bearer token only when the resource host is trusted, writes cached bytes under `source-miro/images/`, and injects `data.imageRef` so replay and Lucid packaging do not depend on Miro serving that URL later. Trusted hosts default to the configured Miro API host and may be expanded with `MIRO_ALLOWED_RESOURCE_HOSTS`. Untrusted image URLs are preserved as URL-only assets and reported as uncached.
 - **Replay Boundary:** Once a run archive exists, translation and packaging improvements should be tested from `source-miro` rather than by calling Miro repeatedly.

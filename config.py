@@ -28,6 +28,7 @@ class AppConfig:
     oauth_redirect_host: str = "localhost"
     oauth_redirect_port: int = 8765
     miro_api_base_url: str = "https://api.miro.com"
+    miro_allowed_resource_hosts: str = ""
     lucid_import_url: str = "https://api.lucid.co/documents"
     lucid_api_version: str = "1"
     lucid_json_safe_limit_bytes: int = LUCID_DOCUMENT_JSON_SAFE_LIMIT_BYTES
@@ -76,6 +77,7 @@ def load_config(
         oauth_redirect_host=source.get("OAUTH_REDIRECT_HOST", "localhost"),
         oauth_redirect_port=_int_env(source, "OAUTH_REDIRECT_PORT", 8765),
         miro_api_base_url=source.get("MIRO_API_BASE_URL", "https://api.miro.com"),
+        miro_allowed_resource_hosts=source.get("MIRO_ALLOWED_RESOURCE_HOSTS", ""),
         lucid_import_url=source.get("LUCID_IMPORT_URL", "https://api.lucid.co/documents"),
         lucid_api_version=source.get("LUCID_API_VERSION", "1"),
         lucid_json_safe_limit_bytes=_int_env(

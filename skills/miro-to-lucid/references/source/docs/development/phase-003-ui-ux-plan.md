@@ -104,6 +104,12 @@ Key results:
 - `[DONE]` Add GitHub contribution infrastructure: contributing guide, changelog, code of conduct, issue templates, pull request template, CI workflow, release workflow, and Dependabot configuration.
 - `[DONE]` Document shallow-clone contribution workflow for `https://github.com/bretthowell/miro-to-lucid` so downstream users can submit pull requests.
 - `[DONE]` Add contribution policy that security audit findings should be handled in good faith: mitigate, document residual risk, or explain non-applicability.
+- `[DONE]` Add a skill-resident knowledge base for engineering backlog, fidelity gaps, and intentionally unsupported features so offline agents can discover known issues before re-investigating them.
+- `[DONE]` Raise vulnerable dependency floors for `requests` and `python-dotenv` before publication.
+- `[DONE]` Disable environment-derived `.netrc` and proxy behavior for project-created Miro HTTP sessions.
+- `[DONE]` Constrain Miro paginated API URLs to the configured HTTPS API origin before attaching bearer tokens.
+- `[DONE]` Constrain authenticated Miro binary fetches to trusted resource hosts, with untrusted image URLs preserved as uncached URL-only assets.
+- `[DONE]` Add skill and contributor guidance that future security posture reviews must refresh dependency advisory checks rather than relying only on older bundled audit notes.
 
 ## Objective 1: Create A Clear Home Page
 

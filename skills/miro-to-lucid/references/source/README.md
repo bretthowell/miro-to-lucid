@@ -20,6 +20,10 @@ Contribution guidance lives in [`CONTRIBUTING.md`](CONTRIBUTING.md). Pull reques
 
 Security audit appendices and risk reviews are handled as good-faith reviewer opinions. They are not certifications or warranties, but plausible user-harm, credential, data-handling, provider-terms, or enterprise-control concerns should be mitigated, documented as residual risk, or answered clearly.
 
+Before relying on an older bundled security disposition, reviewers should check current dependency advisories against `requirements.txt` and the installed Python packages in their environment. Runtime Python dependencies are not vendored in the repository or skill zip.
+
+Known engineering defects, fidelity gaps, and intentionally unsupported features are tracked in the skill-resident knowledge base. Start with [`BACKLOG.md`](BACKLOG.md), [`FIDELITY-GAPS.md`](FIDELITY-GAPS.md), and [`UNSUPPORTED.md`](UNSUPPORTED.md).
+
 Downloadable skill zips should be generated with `make package-skill` and attached to GitHub Releases. The generated `dist/` directory is intentionally ignored by git.
 
 ## Architecture
@@ -37,7 +41,7 @@ This script is designed to be run locally by an end-user on a Mac via the termin
    - `LUCID_CLIENT_ID`
    - `LUCID_CLIENT_SECRET`
    - Optional: `LUCID_ACCESS_TOKEN` (written automatically after successful Lucid OAuth)
-   - Optional: `OAUTH_REDIRECT_HOST`, `OAUTH_REDIRECT_PORT`, `LUCID_DOCUMENT_JSON_SAFE_LIMIT_BYTES`, `MIGRATION_RUNS_DIR`
+   - Optional: `OAUTH_REDIRECT_HOST`, `OAUTH_REDIRECT_PORT`, `MIRO_ALLOWED_RESOURCE_HOSTS`, `LUCID_DOCUMENT_JSON_SAFE_LIMIT_BYTES`, `MIGRATION_RUNS_DIR`
 2. **Execution:** Run `python3 main.py` in your terminal.
 3. **Authentication Flow:**
    - The script spins up a temporary local web server.

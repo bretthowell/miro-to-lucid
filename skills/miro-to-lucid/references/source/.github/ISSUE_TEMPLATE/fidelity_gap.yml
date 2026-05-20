@@ -45,3 +45,7 @@ body:
     attributes:
       label: Local Replay Context
       description: Provide sanitized fixture details or reproduction steps, not private run archives.
+  - type: markdown
+    attributes:
+      value: |
+        Maintainers: once accepted, mirror the gap into `skills/miro-to-lucid/fidelity-gaps/` so the skill carries the known fidelity limitation forward offline.

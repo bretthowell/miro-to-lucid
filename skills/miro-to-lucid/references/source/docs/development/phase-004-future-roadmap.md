@@ -34,6 +34,7 @@ Key results:
 - `[TODO]` Add documented retention controls for `.migration-runs/`, including list, archive, and delete flows.
 - `[TODO]` Add a local-only redaction command for run reports before users attach logs to issues.
 - `[TODO]` Add a one-command local privacy audit that checks for `.env`, tokens, run archives, generated packages, logs, PID files, and private URLs before release.
+- `[CANDIDATE]` Add a repeatable dependency advisory check, such as `pip-audit` or OSV-Scanner, to local release checks and CI.
 - `[CANDIDATE]` Add configurable run archive location and retention policy in the web UI.
 
 ## Objective 3: Improve GitHub Release Operations
@@ -80,6 +81,7 @@ Make useful pull requests easy to submit and review.
 Key results:
 
 - `[TODO]` Keep `CONTRIBUTING.md`, issue templates, pull request template, and changelog current.
+- `[TODO]` Keep `skills/miro-to-lucid/backlog/`, `skills/miro-to-lucid/fidelity-gaps/`, and `skills/miro-to-lucid/unsupported/` current as findings move into GitHub Issues and releases.
 - `[TODO]` Encourage fixture-backed PRs for fidelity improvements.
 - `[TODO]` Prefer small PRs that isolate one mapping class, endpoint contract, or UI behavior.
 - `[TODO]` Maintain the policy that security audit concerns are handled in good faith: mitigate, document residual risk, or explain non-applicability.

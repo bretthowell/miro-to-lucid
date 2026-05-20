@@ -43,6 +43,10 @@ Important endpoints:
 
 Mutating API routes require the write token from `GET /api/state` in the configured write-token header. Do not bypass this in the UI or tests.
 
+## Miro URL And Token Boundaries
+
+Miro API pagination is accepted only on the configured HTTPS API origin. Binary resource caching sends the Miro bearer token only to the configured API host plus optional comma-separated `MIRO_ALLOWED_RESOURCE_HOSTS`. Untrusted image hosts remain URL-only and are reported as uncached instead of receiving the bearer token.
+
 ## DAG Model
 
 The UI presents:

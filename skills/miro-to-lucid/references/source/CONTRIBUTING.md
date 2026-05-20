@@ -67,6 +67,28 @@ If a reviewer or contributor identifies a plausible user-harm, data-handling, cr
 
 Do not overwrite existing security audit appendices. Add new findings through a pull request or issue so the change is reviewable.
 
+Security posture reviews should include a current dependency advisory pass before relying on older bundled audit notes. Check `requirements.txt`, the installed versions in the reviewer environment, and current public advisories such as GitHub Security Advisories or OSV. If the reviewer cannot reach advisory sources, state that limitation directly.
+
+## Known Issues And Contributions Back
+
+The skill carries a small offline knowledge base so agents and contributors can answer "is this known?" without GitHub access:
+
+- `skills/miro-to-lucid/backlog/`: engineering defects, edge cases, and refactors.
+- `skills/miro-to-lucid/fidelity-gaps/`: known visual translation losses, using the fidelity issue taxonomy.
+- `skills/miro-to-lucid/unsupported/`: intentionally unsupported Miro or Lucid features with rationale and workarounds.
+
+Root files `BACKLOG.md`, `FIDELITY-GAPS.md`, and `UNSUPPORTED.md` are signposts only. Canonical entries live inside the skill so they ship with every distribution zip.
+
+When adding a finding:
+
+1. Create one file using the directory's documented frontmatter and body format.
+2. Keep the file short, ideally near 80 lines or less.
+3. Append one index line to that directory's `README.md`; do not reflow unrelated entries.
+4. Use `status: open` and `github_issue: null` until it is migrated to GitHub.
+5. Move fixed findings to `resolved/` at release boundaries and mention the IDs in `CHANGELOG.md`.
+
+New findings are normal pull requests. Do not overwrite, consolidate, or silently remove existing entries.
+
 ## Pull Request Checklist
 
 Before requesting review:
