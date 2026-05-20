@@ -30,7 +30,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
-BASE_VERSION = "1.0.0"
+BASE_VERSION = "1.1.0"
 DEFAULT_SKILL_DIR = Path("skills") / "miro-to-lucid"
 DEFAULT_DIST_DIR = Path("dist")
 SOURCE_SNAPSHOT_REL = Path("references") / "source"

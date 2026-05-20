@@ -16,7 +16,7 @@
 
 ### **Fastest Start: Ask Your LLM**
 
-> Please find the latest downloadable `.skill` artifact for this skill from the release page at <https://github.com/bretthowell/miro-to-lucid/releases/tag/v1.0.0>. If there is a newer release, use that release page instead. Walk me through downloading and installing the `.skill` file.
+> Please find the latest downloadable `.skill` artifact for this skill from <https://github.com/bretthowell/miro-to-lucid/releases/latest>. Walk me through downloading and installing the `.skill` file.
 
 Optional policy/risk check:
 
@@ -41,12 +41,12 @@ This project provides an automated, end-user middleware script for migrating boa
 
 This project ships two ways. Pick the path that matches how you want to work.
 
-**As a Claude agent skill** (Claude Desktop, Claude Code, Claude Cowork, or any compatible Anthropic agent harness):
+**As an agent skill** (Claude Desktop, Claude Code, Codex, Gemini CLI, or any compatible skill harness):
 
 1. Download the latest release from this repository's GitHub Releases. Each release ships two byte-identical archives - `miro-to-lucid-<version>.zip` (canonical) and `miro-to-lucid-<version>.skill` (alias). Use whichever your harness prefers; if your installer asks for `.skill`, grab the `.skill` directly.
-2. Install it into your Claude harness - for example, drag the `.skill` file into Claude Desktop, or drop the extracted folder under `~/.claude/skills/miro-to-lucid/` for Claude Code.
+2. Install it into your agent harness - for example, drag the `.skill` file into Claude Desktop, or drop the extracted folder under your harness's local skills directory.
 3. Create your Miro and Lucid OAuth apps using [`docs/oauth-app-setup.md`](docs/oauth-app-setup.md).
-4. Ask Claude to migrate a Miro board. The skill will start the local web console, walk you through OAuth, and run the migration end to end.
+4. Start a new agent session and ask it to use `/miro-to-lucid`. The skill helps you start the local web console on your Mac, then stays available to answer questions while the browser UI guides the migration.
 
 **As a local Python CLI or web console** (no agent required):
 
@@ -277,7 +277,7 @@ Interacts with the Lucid API and constructs the necessary `.lucid` archive.
 ## Source Metadata
 
 ```yaml
-source_version: "1.0.1-2026-05-20T20:57:46Z"
+source_version: "1.1.0-2026-05-20T22:24:19Z"
 current_published_release: "v1.0.0"
 release_page: "https://github.com/bretthowell/miro-to-lucid/releases/tag/v1.0.0"
 release_commit: "e71ec5ecb1d876bd2179658511ff774a546a5b7f"

@@ -6,7 +6,7 @@ purpose: explain load-bearing shape choices so contributors and agents don't rew
 
 # Skill Conformance Notes
 
-This document records the choices in this project that exist to satisfy current packaging and validation assumptions for Anthropic agent skills. These are not arbitrary stylistic decisions. Changing them can break installation, validation, or downstream agent discovery in ways that are hard to debug after the fact.
+This document records the choices in this project that exist to satisfy current packaging and validation assumptions for the agent-skill format. The format originated with Anthropic (and the validator referenced below is Anthropic's `skill-creator` plugin) but is becoming a de facto cross-vendor convention; harnesses from OpenAI, Google, and other vendors are converging on the same `.skill` archive layout. The constraints below are described as the project currently understands them. These are not arbitrary stylistic decisions. Changing them can break installation, validation, or downstream agent discovery in ways that are hard to debug after the fact.
 
 If any of these constraints stop matching what the surrounding ecosystem requires (skill validators, installers, harness loaders), update this document at the same time as the code so future readers see why the shape changed.
 
@@ -28,7 +28,7 @@ When adding to SKILL.md, prefer creating a new reference file and adding a one-l
 
 ## Archive directory prefix
 
-Every entry inside the distributable archive lives under a single top-level folder named `miro-to-lucid/`, matching the skill folder on disk. This is what Claude Desktop and Claude Code loaders look for when locating `SKILL.md`. If the prefix is renamed - either by changing the skill folder name without updating `scripts/build_skill_zip.py`, or by changing the script without renaming the folder - installers will fail to find the entry point.
+Every entry inside the distributable archive lives under a single top-level folder named `miro-to-lucid/`, matching the skill folder on disk. This is what compatible skill loaders (Anthropic Claude Desktop, Anthropic Claude Code, OpenAI Codex CLI, Google Gemini CLI, and similar) look for when locating `SKILL.md`. If the prefix is renamed - either by changing the skill folder name without updating `scripts/build_skill_zip.py`, or by changing the script without renaming the folder - installers will fail to find the entry point.
 
 The on-disk skill folder name, the in-archive prefix, and the `name:` value in the frontmatter must remain identical.
 
@@ -37,7 +37,7 @@ The on-disk skill folder name, the in-archive prefix, and the `name:` value in t
 The build script produces both:
 
 - `miro-to-lucid-<version>.zip` - the canonical release artifact. This is what the GitHub Release workflow attaches as the primary download, and what existing scripted consumers expect.
-- `miro-to-lucid-<version>.skill` - a byte-identical copy renamed to `.skill`. This is the extension Anthropic's skill-creator plugin produces and that Claude Desktop / Claude Code skill installers accept directly without a rename step.
+- `miro-to-lucid-<version>.skill` - a byte-identical copy renamed to `.skill`. This is the extension Anthropic's `skill-creator` plugin produces and that compatible skill installers (Anthropic Claude Desktop, Anthropic Claude Code, and equivalent OpenAI / Google harnesses converging on the format) accept directly without a rename step.
 
 Both files must be byte-identical (the CI workflow verifies this with `cmp`). A timestamped `SHA256SUMS` manifest is also written so users and agents can verify the archive bytes, and maintainers can optionally attach a detached signature for that manifest. The pointers `dist/latest-miro-to-lucid-zip.txt`, `dist/latest-miro-to-lucid-skill.txt`, and `dist/latest-miro-to-lucid-checksums.txt` are written on every build so release tooling and CI can locate them.
 

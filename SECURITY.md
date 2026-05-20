@@ -1,13 +1,13 @@
 ---
 title: Security Review And Risk Disposition
-version: 1.0.0-2026-05-20T17:57:46Z
-reviewed_at_utc: 2026-05-20T17:57:46Z
+version: 1.1.0-2026-05-20T22:38:47Z
+reviewed_at_utc: 2026-05-20T22:38:47Z
 review_type: developer_security_risk_disposition
 review_posture: security-minded developer opinion, not certification
 source_hash_algorithm: sha256-tree-v1
-source_hash: e1900710d349d519f3794f91766ba2eab1cd6318d4e6ac8a47adbf0f49d2be5d
-source_hash_file_count: 154
-source_hash_scope: repository source and skill distribution files, excluding git metadata, SECURITY.md self-references, local env files, run archives, generated packages, caches, bytecode, logs, pid files, and dist archives
+source_hash: 492f83b89a6ef97fbf9ca08e7b611af413ab3574f42938be08778598b7608c80
+source_hash_file_count: 155
+source_hash_scope: composed skill directory excluding generated/state/secrets/cache/archive files and SECURITY.md self-references; package-time source snapshot generated from tracked project files excluding skills/
 ---
 
 # Security Review And Risk Disposition
@@ -133,6 +133,10 @@ A read-only review by Claude Opus 4.7 (1M context), Anthropic's frontier reasoni
 
 **Conclusion:**
 This review finds no leaked credentials, no committed PII, no obvious security vulnerabilities, no telemetry or covert network paths, and no downstream risk beyond the residual risks already enumerated above. The code consistently chooses secure-by-default constructions appropriate to a single-user, localhost-bound migration utility and its bundled agent skill. The primary developer disposition, and the independent Gemini second opinion, are validated.
+
+**Follow-up — 2026-05-20 (Claude Opus 4.7):** Commit `4391b2a` (1.1.0 post-install reframe) is SKILL.md prose, harness-agnostic wording,
+packaging-version constants, README, and CHANGELOG; no Python, OAuth, web server, signing, or build-logic changes. The disposition above stands; the
+documented `source_hash` has been recomputed in the frontmatter for the v1.1.0 release-prep source state.
 
 ## Automated Security Review (Fourth Opinion)
 
