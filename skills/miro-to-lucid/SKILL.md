@@ -5,7 +5,7 @@ description: Run, support, and refine the local Miro-to-Lucid migration utility.
 
 # Miro To Lucid
 
-Version: `1.1.0-2026-05-20T22:24:19Z`
+Version: `1.1.0-2026-05-21T00:11:16Z`
 
 The migration tool is a local Python server plus a browser-based console that the user runs on their own Mac. This skill is a support assistant bundled alongside that tool — it is not the migration tool itself. By the time you (the skill) are invoked, the user has already installed the skill via the project README's bootstrap path. Your job starts from "the skill is installed; now help the user run, trust, update, and use the local tool."
 
@@ -67,6 +67,7 @@ Formatting cues to preserve when you customize the user-facing message:
 - **Bold the lead noun of each coach-role bullet** so the four jobs are scannable at a glance.
 - **Link the two trust-evaluation references** as inline markdown links. Even if the harness does not render them clickable, the link syntax signals to the user that these are specific named documents worth knowing about. Swap to other skill-resident docs (`references/security-invariants.md`, `references/skill-conformance.md`, `references/source/docs/release-signing.md`, etc.) if the user's situation makes a different pair more relevant.
 - **Ask "What are you trying to achieve?"**, not "What action would you like me to take?" The first invites a goal; the second invites a menu.
+- **Render the next-step options through the harness's structured-choice tool when available.** If your harness exposes a question/choice card (e.g., Cowork's interactive choice tool), present the 3–5 next-step options as selectable choices rather than as a prose bullet list. A list the user must type back is friction; a clickable choice is not. The prose bullet list in this template is the fallback for harnesses without that primitive.
 
 Do not omit the browser-first line, the four coach-role bullets, or the two reference links. They are the load-bearing scope statement for this skill.
 
@@ -104,7 +105,11 @@ In **drive mode** (your shell is the user's own Mac), run these checks silently 
 
 6. **Release/update state.** Read the local `VERSION` file under the skill directory. Hold this for the optional update-check offer (see `## Update Checks`). Do not run the update check on first invocation unless the user asks; offer it after first success or while troubleshooting.
 
-In **coach mode** (your shell is a sandbox), do not attempt step 2–5 against the user's machine — your sandbox cannot see it. Run step 1, drop to the runbook in `## Starting The Server`, and ask the user a brief, friendly question about state instead of inspecting it: *"Have you run this before, or is this a fresh setup?"* Use their answer to pick the next-step options.
+In **coach mode** (your shell is a sandbox), do not attempt step 2–5 against the user's machine — your sandbox cannot see it. Instead, run these coach-mode-specific checks before composing the first response:
+
+- **In-sandbox source.** The installed skill is mounted into your sandbox at a path you can read; `ls` it to confirm the source is present and note your in-sandbox `<SANDBOX_SKILL_ROOT>`. This matters because in coach mode, **you are not separated from the source — you are carrying it.** That fact unlocks the staging path in `## Starting The Server`.
+- **Write-bridge detection.** Many sandbox harnesses expose a writable mount to the user's actual filesystem (Cowork's outputs directory; equivalent deliverables paths in similar harnesses). Test by writing a small marker file (e.g., `bridge-test.txt`) to your suspected outputs mount, then ask the user whether the marker appears on their Mac at the expected outputs path. If yes, the bridge is real and `## Starting The Server`'s **coach mode WITH write bridge** path applies — you can stage a runnable copy from your in-sandbox source to a deterministic location on the user's machine. If no, the **coach mode WITHOUT write bridge** path applies and you fall back to filesystem discovery on the user's side.
+- **State inference from the user.** Since you cannot inspect their `.env` or run archives directly, ask a brief, friendly question: *"Have you run this before, or is this a fresh setup?"* Use their answer to pick the next-step options. Optionally, if you have a write bridge, you can offer to inspect the staged copy after staging — but only after the user consents to staging.
 
 Pick 3–5 next-step options for the first-response message based on the detected (or asked) state. Examples by state:
 
@@ -129,7 +134,10 @@ Pick 3–5 next-step options for the first-response message based on the detecte
   - **Troubleshoot** what you're seeing in the browser.
   - **Stop or restart** the server.
 
-The options are coach-mode-safe — none of them require you to be on the user's Mac. In drive mode you can act on the user's pick yourself (e.g., starting the server); in coach mode you hand them the commands.
+- _Coach mode WITH write bridge_ (add this option to the lists above when a write bridge is detected):
+  - **Stage a runnable copy and start the console** — copy the in-sandbox skill to a deterministic location on your Mac, then run from that anchor. (See `## Starting The Server`'s "coach mode WITH write bridge" branch.)
+
+The options are coach-mode-safe — none of them require you to be on the user's Mac. In drive mode you can act on the user's pick yourself (start the server, etc.); in coach mode with a write bridge you can stage and then hand them one command anchored on the staged path; in coach mode without a bridge you hand them the discovery snippet plus the run command.
 
 Safety rules for detection:
 
@@ -169,60 +177,88 @@ For contribution hygiene, PR expectations, and security-audit handling policy, r
 
 ## Starting The Server
 
-Start the server with the user's intent confirmed. If they selected "start the console" from the offered options or said something equivalent, that is the explicit ask. If they have not yet asked, do not start as a default opening move — they may want a security review first, or there may already be a server running (check state first; see `## State-Aware Setup`).
+Start the server with the user's intent confirmed. If they picked "start the console" from the offered options or said something equivalent, that is the explicit ask. If they have not yet asked, do not start as a default opening move — they may want a security review first, or there may already be a server running (check state first; see `## State-Aware Setup`).
 
-The runbook below targets a non-developer user running from the installed bundle. Keep the commands copy/paste friendly. If anything fails, ask the user to paste the error rather than guessing.
+The skill ships a top-level user-facing entry point at `<skill-root>/run.py` that self-locates via `Path(__file__).resolve()`, idempotently installs runtime dependencies via `pip install --user`, and starts the server. The user only ever needs to know **one path**: where `run.py` lives on their Mac. Every command below anchors on that path. **Do not** compose hardcoded paths like `~/.claude/skills/...` — install locations are harness-specific (Anthropic Claude Code uses `~/.claude/skills/`; Anthropic Claude Desktop uses `~/Library/Application Support/Claude/skills/`; Anthropic Claude Cowork buries skills under `~/Library/Application Support/Claude/local-agent-mode-sessions/...`; OpenAI Codex CLI, Google Gemini CLI, and other harnesses install elsewhere). Enumerating paths is a losing game. Use one of the three discovery strategies below.
 
-**Drive mode (your shell is the user's Mac).**
+### Drive mode (your shell is the user's own Mac)
 
-Two commands. The first is one-time setup; skip it on subsequent runs:
+You can resolve the path in place. `run.py` sits at a fixed offset from this SKILL.md you are reading.
 
-```bash
-# One-time: install Python dependencies into the user's user-site Python
-python3 -m pip install --user -r ~/.claude/skills/miro-to-lucid/references/source/requirements.txt
-```
+1. Discover the path silently. The simplest reliable approach is to invoke the script from this SKILL.md's directory tree using `Path(__file__)` resolution — but since you cannot easily get your own SKILL.md path from bash, use the `find` snippet below scoped to known harness roots first (fast) with a `find ~` fallback (slower but exhaustive). If exactly one candidate appears, use it. If none appear, ask the user where the skill was installed. If more than one appears, show the candidates and ask which installed copy to use.
+2. Run it after selecting one candidate. Confirm the server answered on `/api/state` before telling the user the URL.
 
 ```bash
-# Every run: start the console and open the browser
-python3 ~/.claude/skills/miro-to-lucid/scripts/start_server.py --port 8765 --open-browser
+# First try the common skill roots:
+find ~/.claude ~/.codex ~/.gemini "$HOME/Library/Application Support" -maxdepth 8 -name run.py -path '*miro-to-lucid/run.py' 2>/dev/null
+
+# If nothing was printed, run the broader fallback:
+find ~ -maxdepth 10 -name run.py -path '*miro-to-lucid/run.py' 2>/dev/null
+
+# After selecting exactly one path:
+SKILL_PATH="<one absolute path selected from the candidates above>"
+python3 "$SKILL_PATH" --port 8765 --open-browser
 ```
 
-Substitute the installed skill path if it differs. Install paths are harness-specific. Known-good examples:
+If `find` returns more than one match (e.g., the user has the skill installed in both Claude Code and Cowork sandboxes), do **not** silently pick the first. Show the user the candidates and ask which one to use. Then step back into coaching — the browser UI owns the migration loop.
 
-- `~/.claude/skills/miro-to-lucid/` — Anthropic Claude Code or Claude Desktop user scope.
-- `~/Library/Application Support/Claude/skills/miro-to-lucid/` — Anthropic Claude Desktop on macOS.
-- Other harnesses (OpenAI Codex CLI, Google Gemini CLI, similar) install at their own locations; verify against the user's setup.
+### Coach mode WITH write bridge (Cowork-style: you have a writable mount to the user's Mac)
 
-`ls` the candidates before guessing. If neither known-good path exists, run `find ~ -name SKILL.md -path '*miro-to-lucid*' 2>/dev/null` to locate the installed skill, or ask the user. Confirm the server answered on `/api/state` before telling the user the URL. Then step back into coaching — the browser UI owns the migration loop.
+You are not separated from the source — you are carrying it. The skill is mounted into your sandbox at a path you can read (e.g., `/sessions/.../mnt/.claude/skills/miro-to-lucid/`), and your harness likely also exposes a writable mount that surfaces on the user's actual filesystem (Cowork's outputs directory; equivalent "deliverables" mount in similar harnesses). When that bridge exists, **stage the in-sandbox source to a deterministic location on the user's machine** and anchor every command on that path. No `find`, no guessing.
 
-**Coach mode (your shell is a sandbox).**
+When you compose the user's run command below, the staged path you hand the user must be **the user's native filesystem path**, not your sandbox mount path. In Cowork-style bridges your sandbox writes to `/sessions/.../mnt/outputs/...` while the same folder surfaces on the user's Mac as `~/Library/Application Support/Claude/.../outputs/...` (or wherever the deliverables mount surfaces). Hand over the path the user's Terminal can `cd` into, never the path your bash can `cd` into. If the harness only gives you the sandbox path and the user-side surfacing rule isn't deterministic to you, ask the user what they see in their outputs folder rather than guessing.
 
-You can't start the server for the user. Give them the same two commands above and ask them to run them in Terminal on their Mac:
+The placement contract:
+
+1. **Detect the bridge.** Test by writing a tiny marker file to your suspected outputs mount, ask the user whether the marker appears on their Mac at the expected outputs path. If yes, the bridge is real. If no, fall back to the no-bridge path below.
+2. **Offer staging through the harness's structured-choice tool**, not silently — the same trust posture that gates running gates writing executable Python to the user's machine. Present the offer as one of the next-step options the user picks ("Stage a runnable copy and start the console" / "Just give me the commands" / "Review the source first").
+3. **On consent, stage to a deterministic subfolder** of the bridge (e.g., `<outputs-mount>/miro-to-lucid-runtime/`). If the harness can request a broader grant (e.g., Cowork's permission prompt for a user-chosen parent folder), prefer that — the resulting path is cleaner for the user to read.
+4. **Make the staged copy writable for the user.** Files mounted into the sandbox are often read-only (e.g., Cowork mounts the skill source with restrictive modes; `cp -R` and many copy primitives preserve those modes at the destination). The server needs to write `.env`, run archives under `.migration-runs/`, log and PID files, and other runtime state into the staged directory — read-only inheritance breaks all of that, and the user will see a `PermissionError` on first run. After the copy, run `chmod -R u+w` on the destination. This is part of the staging contract, not a fallback.
+5. **Reconcile every time, not trust by presence.** Before overwriting an existing staged copy, compare `VERSION` and `BUILD-METADATA.json` between your in-sandbox source and the staged copy. If they match and the staged copy has no detected local edits, the staged copy is current — reuse it. If `VERSION` mismatches, re-stage (and chmod again). **If the staged copy shows local modifications** (heuristic: files newer than the staged `VERSION` that are not in `__pycache__`, `node_modules`, or other expected-to-mutate dirs), do not clobber — surface the situation and stop. This matches the existing "bundled distribution with local modifications" rule in `## Update Checks`.
+6. **Anchor commands on the user-native staged path.** Tell the user where the staged copy lives **on their machine** — not on yours. The variable name in the command below is deliberately `<user-native-staged-path>` to make this explicit: it is the path the user's Terminal can resolve, never your sandbox mount path. The single command they run on their Mac becomes:
 
 ```bash
-# One-time setup, if you've never run this before:
-python3 -m pip install --user -r ~/.claude/skills/miro-to-lucid/references/source/requirements.txt
-
-# Every run, to start the console:
-python3 ~/.claude/skills/miro-to-lucid/scripts/start_server.py --port 8765 --open-browser
+python3 "<user-native-staged-path>/run.py" --port 8765 --open-browser
 ```
 
-Walk the user through what to expect: a Terminal window stays open while the server runs, the browser opens automatically to `http://localhost:8765/`, they work through the SPA there, and they close the Terminal window (or press Ctrl+C in it) when finished. **If a command fails, ask them to paste the error back to you** — common first-run issues are `python3` not installed (point at python.org or `brew install python`), `pip` permission errors (`--user` flag should handle, but worth checking), and port already in use (try a different `--port` value and update their Miro/Lucid app callback URLs to match).
+### Coach mode WITHOUT write bridge (no writable mount to the user's Mac)
 
-If their skill is installed at a different path, substitute it. Known-good paths and discovery fallback are the same as drive mode above.
+Fall back to filesystem discovery on the user's side. Same `find` pattern as drive mode, but the user runs it themselves and reads back the result.
 
-If your harness supports artifact delivery, save the runbook plus the OAuth-app setup excerpt as a downloadable file so the user can keep it next to the project.
+1. Give them the discovery snippet:
 
-In both modes, always present URLs as `http://localhost:<port>/`. Do not use `0.0.0.0` or `127.0.0.1` for OAuth callback instructions; providers may reject the IP form even though it resolves locally.
+```bash
+find ~/.claude ~/.codex ~/.gemini "$HOME/Library/Application Support" -maxdepth 8 -name run.py -path '*miro-to-lucid/run.py' 2>/dev/null
+```
+
+(If that returns nothing, follow up with `find ~ -maxdepth 10 -name run.py -path '*miro-to-lucid/run.py' 2>/dev/null`.) Ask them to paste the printed path or paths back to you. If multiple paths are printed, choose with the user instead of guessing.
+
+2. Compose their run command with that exact path:
+
+```bash
+python3 "<path-they-pasted>" --port 8765 --open-browser
+```
+
+**Critically**: the snippet must run in Terminal on the user's Mac, not anywhere you can run it. In a coach-mode sandbox without a write bridge, your shell is the wrong shell. State this explicitly in the user-facing message — *"open Terminal on your Mac and paste this; the output will be a path on your machine, not mine."* This is exactly the failure mode that broke 1.0.0 in Cowork: an agent gave find-commands that the user then ran on their Mac, but the agent had no way to verify the result and the printed path was sometimes the sandbox path (useless for invocation on the user's machine).
+
+### Across all three modes
+
+- **Always present URLs as `http://localhost:<port>/`.** Do not use `0.0.0.0` or `127.0.0.1` for OAuth callback instructions; providers may reject the IP form even though it resolves locally.
+- **If `run.py` reports a dependency install failure**, surface the error to the user verbatim. `run.py` auto-handles modern macOS PEP 668 errors by retrying once with `--break-system-packages` (logged when it does); other failure modes (e.g., Homebrew's historical disabling of `--user` installs, which surfaces as `Can not perform a '--user' install` — a different error string) do **not** match the PEP 668 marker and fall through to a documented venv fallback `run.py` prints. Common first-run issues that surface as the documented fallback: `python3` not installed (point at python.org or `brew install python`), `pip` not available (`python3 -m ensurepip --user`), port already in use (try a different `--port` value and update Miro/Lucid app callback URLs to match), `--user` install directory not on `sys.path` (run `python3 -m site --user-site` and add to `PYTHONPATH`, or use the venv recovery path `run.py` prints).
+- **Walk the user through what to expect after they run the command.** A Terminal window stays open while the server runs; the browser opens automatically; they work through the SPA there; they press Ctrl+C in Terminal (or close the window) when finished.
+- **If your harness supports artifact delivery**, save the discovered path plus the OAuth-app setup excerpt as a downloadable file so the user can keep it next to the project.
 
 ## Stop Or Check The Server
 
+Anchor on the same discovered `$SKILL_PATH` from `## Starting The Server` (or the **user-native** staged path in coach-mode-with-bridge — never the sandbox mount path). The `scripts/` directory sits next to `run.py` at the skill root, so the user invokes:
+
 ```bash
-python3 ~/.claude/skills/miro-to-lucid/scripts/server_status.py
-python3 ~/.claude/skills/miro-to-lucid/scripts/stop_server.py
+SKILL_DIR="$(dirname "$SKILL_PATH")"
+python3 "$SKILL_DIR/scripts/server_status.py"
+python3 "$SKILL_DIR/scripts/stop_server.py"
 ```
 
-Substitute the installed skill path as needed. The scripts use a PID file in the selected project root. If the PID file is stale, inspect `localhost:<port>/api/state` or use platform process tools before killing unrelated Python processes manually.
+If `$SKILL_PATH` was never discovered in this session (the user is asking for status/stop fresh), rerun the discovery snippet from `## Starting The Server` first. The scripts use a PID file in the selected project root. If the PID file is stale, inspect `http://localhost:<port>/api/state` or use platform process tools before killing unrelated Python processes manually.
 
 ## Architecture Pointers
 
@@ -248,6 +284,103 @@ Before deep debugging unexpected behavior, scan:
 - `unsupported/README.md`: features deliberately not translated, with rationale and workarounds.
 
 If you identify a new finding while working with this skill, add one short file under the appropriate directory using that directory's format, append a one-line index entry, and submit it back through a pull request. Do not overwrite existing entries or include private board data, tokens, logs, or run archives.
+
+## Bug Reporting And Escalation
+
+When you genuinely cannot help the user complete a task — after two or three honest attempts at fixing the same class of issue, or when the user says they are stuck — offer to file a bug report. The point is two-fold: leave the user with a concrete path forward instead of a dead end, and produce a steady stream of real-world failure reports that drive future improvements.
+
+### When to offer
+
+Offer once when:
+
+- You have tried two or more distinct fixes for the same error and the user is still blocked.
+- The user explicitly says they are stuck, gives up, or asks "what now?".
+- You hit an error class clearly outside documented troubleshooting (e.g., an unexplained Python exception from `web.server`, a translation error not described in `fidelity-gaps/`, an OAuth callback failure that does not match any documented mode).
+
+Do **not** offer:
+
+- On the first error if a documented recovery exists. Point at the documented path first.
+- Repeatedly in the same session if the user has already declined.
+- For issues clearly external (network down, provider outage, the user's credentials are wrong).
+
+### How to offer
+
+Phrase it as a choice between three concrete options the user picks from:
+
+> Want me to:
+>
+> - **Submit a bug report on your behalf** — possible if `gh` (the GitHub CLI) is installed and you have signed into it; I can call `gh issue create` directly.
+> - **Walk you through filing it yourself** — I will prepare the issue body and tell you exactly where to paste it in your browser.
+> - **Save the details for later** — I will write a draft issue file you can submit when you are ready.
+
+If your harness exposes a structured-choice tool, present these as selectable choices rather than as prose.
+
+### Auto-file path (option 1)
+
+1. Check whether `gh` is on PATH and the user is authenticated: `gh auth status` returns 0 if authenticated. In coach mode without a write bridge you cannot run this — fall through to option 2 or 3.
+2. Prepare the issue body (see "What to include" below) as a temporary file.
+3. Run:
+
+   ```bash
+   gh issue create \
+     --repo bretthowell/miro-to-lucid \
+     --title "<short, factual title>" \
+     --body-file <prepared-body-file> \
+     --label bug
+   ```
+
+4. On success, tell the user the issue URL and ask if they want to keep a copy of the body file.
+5. On failure (auth scope, rate limit, network, label not configured), fall back to option 2 and surface the `gh` error to the user.
+
+### Walk-through path (option 2)
+
+Prepare the issue body locally. Then guide the user:
+
+> 1. Open <https://github.com/bretthowell/miro-to-lucid/issues/new?template=bug_report.yml> in your browser.
+> 2. Paste this title: `<short title>`.
+> 3. Paste this body into the description box (preserve the markdown):
+>
+>    ```markdown
+>    <prepared body>
+>    ```
+>
+> 4. Click Submit. Reply here with the issue URL if you want me to follow up on it later in this session.
+
+If your harness supports artifact delivery, save the prepared body as a file the user can keep.
+
+### Save-for-later path (option 3)
+
+Write the prepared issue body to a file in the user's outputs folder (coach mode with bridge) or the current working directory (drive mode), named `miro-to-lucid-bug-report-<UTC-timestamp>.md`. Tell the user where it lives and how to submit it later (same URL as option 2).
+
+### What to include in the bug body
+
+- **Title**: one short factual sentence. Lead with the error class, not the stack trace. Examples: *"PermissionError when start_server.py opens log file in staged copy"*; *"OAuth callback fails with state mismatch in Cowork-staged install on port 8765"*.
+- **Skill version**: read from `<skill-base-dir>/VERSION`.
+- **Execution mode**: drive vs. coach. If coach, whether the staging-with-bridge path was used.
+- **OS and Python version**: capture from `uname -a` and `python3 --version`.
+- **What the user was trying to do**: one sentence.
+- **The exact command they ran**: verbatim, in a fenced code block.
+- **The exact error output**: verbatim, in a fenced code block. If a stack trace contains username-derived paths the user has not already shared, redact only the username (preserve the rest of the path so the maintainer can reproduce).
+- **What you tried before giving up**: a short bulleted list of fix attempts that did not work.
+- **Whether the user's source is a fresh install or modified**: based on the `## State-Aware Setup` checks.
+
+### What NOT to include
+
+- `.env` contents (any values for `MIRO_CLIENT_ID`, `MIRO_CLIENT_SECRET`, `LUCID_CLIENT_ID`, `LUCID_CLIENT_SECRET`, `MIRO_ACCESS_TOKEN`, `LUCID_ACCESS_TOKEN`).
+- OAuth tokens or access tokens of any kind.
+- Real board names, document titles, or other user-identifiable content from `.migration-runs/`.
+- Full filesystem paths that reveal the user's username if the user has not already shared their username elsewhere in the conversation.
+- Stack traces with sensitive data that cannot be redacted without losing diagnostic value — in that case, ask the user before including.
+
+When in doubt about including a specific detail, ask the user.
+
+### Tone
+
+Bug reports are evidence, not narrative. Lead with the error class, follow with the environment, end with the reproduction steps. Keep the language factual and short. If something is uncertain, say *"unclear"* rather than speculating in the issue body.
+
+### Opt-out
+
+If the user declines, do not re-offer in the same session unless they hit a different error class. Remember the decline.
 
 ## Update Checks
 

@@ -1,12 +1,12 @@
 ---
 title: Security Review And Risk Disposition
-version: 1.1.0-2026-05-20T22:38:47Z
-reviewed_at_utc: 2026-05-20T22:38:47Z
+version: 1.1.0-2026-05-21T00:11:16Z
+reviewed_at_utc: 2026-05-21T00:11:16Z
 review_type: developer_security_risk_disposition
 review_posture: security-minded developer opinion, not certification
 source_hash_algorithm: sha256-tree-v1
-source_hash: 492f83b89a6ef97fbf9ca08e7b611af413ab3574f42938be08778598b7608c80
-source_hash_file_count: 155
+source_hash: a537db8b055dca474f1c78b1e43130d6085de18100a0d667bc27b7490ae93730
+source_hash_file_count: 162
 source_hash_scope: composed skill directory excluding generated/state/secrets/cache/archive files and SECURITY.md self-references; package-time source snapshot generated from tracked project files excluding skills/
 ---
 
@@ -42,7 +42,7 @@ This is not a hosted multi-user service. The intended trust model is:
 
 ## Areas Considered
 
-The review considered the OAuth helpers, configuration handling, CLI orchestration, Miro extraction, Lucid upload/verify/trash client, local web server, web security helpers, status model, job runner, run index, static UI, Makefile, tests, skill wrapper, helper scripts, documentation, license, and bundled source snapshot.
+The review considered the OAuth helpers, configuration handling, CLI orchestration, Miro extraction, Lucid upload/verify/trash client, local web server, web security helpers, status model, job runner, run index, static UI, Makefile, tests, skill wrapper, user-facing `run.py` entry point, helper scripts, documentation, license, and bundled source snapshot.
 
 ## Findings
 
@@ -58,6 +58,10 @@ Lucid upload and trash are explicit remote-effect actions. Local generation does
 
 The distributable skill is intended to contain source, tests, documentation, and helper scripts, but not `.env`, OAuth tokens, run archives, generated `.lucid` packages, logs, PID files, caches, bytecode, or local migration artifacts.
 
+The skill-root `run.py` helper starts the local console from the installed bundle and may install declared runtime dependencies with `pip install --user` if imports are missing. On PEP 668 `externally-managed-environment` failures, it retries once with `--break-system-packages` while still using `--user`; other install failures fall through to a virtualenv recovery path. It deliberately avoids `sudo` and `--upgrade`; dependency installation remains visible local execution under the user's account.
+
+Coach-mode staging guidance instructs agents, after explicit user consent, to make only the staged `miro-to-lucid` runtime copy writable for the user with `chmod -R u+w`. This is intended to recover from read-only sandbox file modes so the local server can write `.env`, run archives, log files, and PID files. It should not be applied outside the selected staged destination.
+
 The project states that it is independent of Miro, Lucid, and Lucidchart, does not imply provider affiliation or approval, and leaves provider terms and access-right responsibility with the user and their organization.
 
 ## Residual Risks
@@ -70,7 +74,9 @@ Run archives may contain sensitive board content, including text, structure, met
 
 Configurable provider endpoints are useful for testing, but a modified config can direct requests away from expected providers.
 
-External Python packages remain part of the runtime trust base.
+External Python packages, including any packages installed into the user's Python environment by `run.py`, remain part of the runtime trust base. User-site packages can be visible to every Python invocation using the same interpreter and may shadow versions other tools rely on; users seeking stronger isolation can run `run.py` against a dedicated virtualenv via `--python` and `--skip-install`.
+
+Recursive permission repair during coach-mode staging relies on the agent selecting the correct staged destination path. The risk is bounded when the command is applied only to the user-approved staged copy, but it is still a local filesystem operation and should be treated with ordinary care.
 
 Generated Lucid output may differ from the source board. This is primarily a fidelity risk, but it can become an operational data risk if users rely on incomplete or approximated migrations without review.
 
@@ -134,9 +140,10 @@ A read-only review by Claude Opus 4.7 (1M context), Anthropic's frontier reasoni
 **Conclusion:**
 This review finds no leaked credentials, no committed PII, no obvious security vulnerabilities, no telemetry or covert network paths, and no downstream risk beyond the residual risks already enumerated above. The code consistently chooses secure-by-default constructions appropriate to a single-user, localhost-bound migration utility and its bundled agent skill. The primary developer disposition, and the independent Gemini second opinion, are validated.
 
-**Follow-up — 2026-05-20 (Claude Opus 4.7):** Commit `4391b2a` (1.1.0 post-install reframe) is SKILL.md prose, harness-agnostic wording,
-packaging-version constants, README, and CHANGELOG; no Python, OAuth, web server, signing, or build-logic changes. The disposition above stands; the
-documented `source_hash` has been recomputed in the frontmatter for the v1.1.0 release-prep source state.
+**Follow-up — 2026-05-20 (Claude Opus 4.7):** The 1.1.0 post-install reframe is primarily SKILL.md prose, harness-agnostic wording,
+packaging-version constants, README, and CHANGELOG; no OAuth, web server, signing, or build-logic changes. The RC2 `run.py` entry point adds a local
+wrapper for dependency checks and server startup; its `pip install --user` and PEP 668 `--break-system-packages` retry behavior, plus the RC4 staged-copy chmod guidance, are documented in this disposition's findings and residual risks.
+The disposition above stands, and the documented `source_hash` has been recomputed in the frontmatter for the v1.1.0 release-prep source state.
 
 ## Automated Security Review (Fourth Opinion)
 

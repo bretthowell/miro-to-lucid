@@ -80,7 +80,32 @@ def main() -> int:
         str(env_file),
     ]
     log_path = project_root / ".miro-to-lucid-server.log"
-    log_handle = log_path.open("a", encoding="utf-8")
+    try:
+        log_handle = log_path.open("a", encoding="utf-8")
+    except PermissionError as exc:
+        # The project root is the source location, which can be read-only or
+        # have restricted permissions in some staging scenarios (e.g., when an
+        # agent stages the skill source from a hosted sandbox to the user's Mac
+        # via a deliverables mount, file modes from the sandbox can carry over
+        # as read-only). The web server also needs to write `.env`, run
+        # archives under `.migration-runs/`, etc. into project_root, so the
+        # only reliable fix is to make the directory user-writable.
+        print(
+            f"Cannot write log file at {log_path}: {exc}",
+            file=sys.stderr,
+        )
+        print(
+            "The project root appears to be read-only. The web server also "
+            "needs to write .env, run archives, and other state into this "
+            "directory, so the fix is to make the whole directory writable "
+            f"for your user:\n\n  chmod -R u+w '{project_root}'\n\n"
+            "Then re-run this command. If you reached this script via a "
+            "staged copy from an agent in coach mode, the staging step "
+            "should run that chmod automatically; if it did not, report it "
+            "as a bug per SKILL.md `## Bug Reporting And Escalation`.",
+            file=sys.stderr,
+        )
+        return 1
     process = subprocess.Popen(
         cmd,
         cwd=project_root,

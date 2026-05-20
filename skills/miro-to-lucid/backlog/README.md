@@ -42,6 +42,10 @@ Use this directory for engineering defects, edge cases, refactors, and code-qual
 - [BACKLOG-025](BACKLOG-025-report-snapshot-regressions.md) - `docs/development/phase-004-future-roadmap.md:24` - fidelity reports are not snapshot-tested per fixture
 - [BACKLOG-026](BACKLOG-026-provider-error-class-tests.md) - `docs/development/phase-004-future-roadmap.md:72` - provider error classes need systematic tests
 - [BACKLOG-027](BACKLOG-027-granular-job-progress.md) - `docs/development/design-inputs/phase-003-designer-handoff.md:12-13` - long-running jobs expose coarse progress lines only
+- [BACKLOG-028](BACKLOG-028-skill-creator-bootstrap-gap.md) - `SKILL.md` / `run.py` - upstream skill-creator does not document the user-runs-bundled-script pattern; raise as community feedback
+- [BACKLOG-029](BACKLOG-029-staging-test-fixtures.md) - `SKILL.md` / `tests/` - coach-mode staging path is prose-only; extract to a helper script and add fixtures when the contract stabilizes
+- [BACKLOG-030](BACKLOG-030-server-already-running-ux.md) - `scripts/start_server.py:60-65` - "Server already responding" message is ambiguous for non-developers; clearer messaging + optional `--restart` flag (no auto port-shift)
+- [BACKLOG-031](BACKLOG-031-decouple-runtime-state-from-project-root.md) - `scripts/start_server.py`, `config.py`, `web/server.py` - runtime state (log, PID, .env, .migration-runs/) all live inside project_root; staged read-only sources break writes. RC4 hotfixed via chmod + defensive log-open; structural fix is to decouple `--state-dir` from `--project-root`
 
 ## Tracked in GitHub
 

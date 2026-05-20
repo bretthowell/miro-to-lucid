@@ -26,6 +26,31 @@ The body is intentionally short. The current target is well under the project's 
 
 When adding to SKILL.md, prefer creating a new reference file and adding a one-line pointer to SKILL.md rather than expanding the body inline.
 
+## Top-level user entry point: `run.py`
+
+This skill ships a top-level `run.py` at the skill root (next to `SKILL.md`), not under `scripts/`. That placement is intentional and breaks with the skill-creator convention of putting executable code under `scripts/`. The reason: `run.py` is the **user's** entry point — the single command a non-developer pastes into Terminal — whereas the scripts under `scripts/` are the **agent's** entry points and operate one level lower (start/stop/status helpers consumed by `run.py` or by the agent directly).
+
+The contract:
+
+- `run.py` lives at the skill root and self-locates via `Path(__file__).resolve().parent`. Everything downstream — `requirements.txt`, the bundled server source at `references/source/`, the helper scripts under `scripts/` — is resolved relative to that self-location.
+- The user invokes it as `python3 <path-to-run.py> [--port 8765] [--open-browser]`. The user only ever needs to know **one path**; every other path is derived inside the script.
+- `run.py` performs an idempotent dependency check (try-import-then-install) and shells `scripts/start_server.py` with `--project-root` set to the resolved bundled source. It never uses `--upgrade` (avoids disturbing the user's wider Python environment) and never uses `sudo`. See SECURITY.md for the residual-risk language about the user's Python environment.
+- If the placement is moved (e.g., `run.py` relocated under `scripts/`), the SKILL.md discovery snippet (`find ... -path '*miro-to-lucid/run.py'`) will not find it, and the user-facing flow breaks. Coordinate any move with the SKILL.md runbook and the test fixtures in `tests/test_run_entrypoint.py`.
+
+skill-creator's documentation does not currently describe the "user runs a bundled script on their own machine while the agent is in a sandbox" pattern. This skill's `run.py` plus the SKILL.md discovery/staging runbook is the load-bearing pattern that fills that gap. Upstream feedback to skill-creator about this gap is tracked in `backlog/`.
+
+## Coach-mode source staging
+
+When the agent runs in a hosted sandbox (Cowork-style; see SKILL.md `## Execution Environments`) the skill source is mounted into the agent's sandbox at a harness-specific path the agent can read. Many such harnesses also expose a write bridge — a mount that surfaces on the user's actual filesystem (Cowork's outputs directory; equivalent deliverables paths). When that bridge is available, the agent stages a runnable copy of the in-sandbox source to a deterministic location on the user's Mac, on the user's explicit consent, and anchors every subsequent command on that staged path. Staging eliminates the discovery problem entirely.
+
+The staging contract:
+
+- **Consent first.** Staging writes executable Python to the user's machine. Offer it through the harness's structured-choice tool as one of the next-step options, not as a silent side effect. This matches the trust posture of the rest of the skill — auditing-before-running gates the same way installing-before-running does.
+- **Reconcile every time, not trust by presence.** Before overwriting a staged copy at the target path, compare `VERSION` and `BUILD-METADATA.json` between the in-sandbox source and the staged copy. If they match and there are no detected local modifications, reuse. If `VERSION` mismatches, re-stage. **If the staged copy shows local modifications**, do not clobber — surface and stop. This matches the existing `## Update Checks` "bundled distribution with local modifications" rule.
+- **Deterministic placement.** Place the staged copy under a known subfolder name (`miro-to-lucid-runtime/`) of a parent the user has either granted or that the harness exposes by default (Cowork's outputs mount). The path becomes a deterministic anchor; the user never has to `find` it.
+
+When no write bridge is available (coach mode without bridge), the agent falls back to filesystem discovery on the user's side via a scoped `find` snippet. Both staging and discovery converge on the same anchor: a single absolute path to `run.py`.
+
 ## Archive directory prefix
 
 Every entry inside the distributable archive lives under a single top-level folder named `miro-to-lucid/`, matching the skill folder on disk. This is what compatible skill loaders (Anthropic Claude Desktop, Anthropic Claude Code, OpenAI Codex CLI, Google Gemini CLI, and similar) look for when locating `SKILL.md`. If the prefix is renamed - either by changing the skill folder name without updating `scripts/build_skill_zip.py`, or by changing the script without renaming the folder - installers will fail to find the entry point.

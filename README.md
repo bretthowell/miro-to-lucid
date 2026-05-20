@@ -277,7 +277,7 @@ Interacts with the Lucid API and constructs the necessary `.lucid` archive.
 ## Source Metadata
 
 ```yaml
-source_version: "1.1.0-2026-05-20T22:24:19Z"
+source_version: "1.1.0-2026-05-21T00:11:16Z"
 current_published_release: "v1.0.0"
 release_page: "https://github.com/bretthowell/miro-to-lucid/releases/tag/v1.0.0"
 release_commit: "e71ec5ecb1d876bd2179658511ff774a546a5b7f"
