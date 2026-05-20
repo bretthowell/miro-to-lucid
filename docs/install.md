@@ -132,10 +132,10 @@ No telemetry, no analytics, no third-party CDN. See [`SECURITY.md`](../SECURITY.
 
 Release verification is detached and optional. It never changes the `.zip` or `.skill` and does not affect whether a Claude harness can install the skill.
 
-If a release includes `SHA256SUMS.sig` and `release/signing-public.pem`, a security reviewer or trusted agent can verify the release with:
+If a release includes `SHA256SUMS.sig` and `signing-public.pem`, a security reviewer or trusted agent can verify the release from a directory containing the downloaded release assets with:
 
 ```bash
-openssl dgst -sha256 -verify release/signing-public.pem \
+openssl dgst -sha256 -verify signing-public.pem \
   -signature miro-to-lucid-<version>.SHA256SUMS.sig \
   miro-to-lucid-<version>.SHA256SUMS
 

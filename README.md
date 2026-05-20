@@ -1,4 +1,4 @@
-# Miro to Lucidchart Migration Script
+# Miro to Lucidchart Migration Skill & Script
 
 Version: `1.0.0-2026-05-20T17:57:46Z`
 

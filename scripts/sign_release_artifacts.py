@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -11,11 +12,20 @@ def run(command: list[str]) -> None:
     subprocess.run(command, check=True)
 
 
-def sign_checksums(checksums_path: Path, private_key: Path) -> Path:
+def require_openssl() -> str:
+    openssl = shutil.which("openssl")
+    if openssl is None:
+        raise SystemExit(
+            "openssl not found on PATH; install OpenSSL or run this on a machine that provides it."
+        )
+    return openssl
+
+
+def sign_checksums(checksums_path: Path, private_key: Path, openssl: str) -> Path:
     signature_path = checksums_path.with_name(checksums_path.name + ".sig")
     run(
         [
-            "openssl",
+            openssl,
             "dgst",
             "-sha256",
             "-sign",
@@ -30,10 +40,10 @@ def sign_checksums(checksums_path: Path, private_key: Path) -> Path:
     return signature_path
 
 
-def verify_signature(checksums_path: Path, signature_path: Path, public_key: Path) -> None:
+def verify_signature(checksums_path: Path, signature_path: Path, public_key: Path, openssl: str) -> None:
     run(
         [
-            "openssl",
+            openssl,
             "dgst",
             "-sha256",
             "-verify",
@@ -64,10 +74,11 @@ def main() -> int:
     if not private_key.is_file():
         raise SystemExit(f"Private key not found: {private_key}")
 
-    signature_path = sign_checksums(checksums_path, private_key)
+    openssl = require_openssl()
+    signature_path = sign_checksums(checksums_path, private_key, openssl)
     print(f"Signature: {signature_path}")
     if args.public_key is not None:
-        verify_signature(checksums_path, signature_path, args.public_key.resolve())
+        verify_signature(checksums_path, signature_path, args.public_key.resolve(), openssl)
         print("Signature verified.")
     return 0
 
