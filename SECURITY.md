@@ -1,12 +1,12 @@
 ---
 title: Security Review And Risk Disposition
-version: 1.1.0-2026-05-21T00:11:16Z
-reviewed_at_utc: 2026-05-21T00:11:16Z
+version: 1.1.0-2026-05-21T02:20:22Z
+reviewed_at_utc: 2026-05-21T02:20:22Z
 review_type: developer_security_risk_disposition
 review_posture: security-minded developer opinion, not certification
 source_hash_algorithm: sha256-tree-v1
-source_hash: a537db8b055dca474f1c78b1e43130d6085de18100a0d667bc27b7490ae93730
-source_hash_file_count: 162
+source_hash: eadddfbcc50d6ae06f8692fbe6b260e8b6cbf2db09a5ec08ed53e331f35bd201
+source_hash_file_count: 169
 source_hash_scope: composed skill directory excluding generated/state/secrets/cache/archive files and SECURITY.md self-references; package-time source snapshot generated from tracked project files excluding skills/
 ---
 

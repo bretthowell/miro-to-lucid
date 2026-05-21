@@ -12,9 +12,36 @@
   </a>
 </p>
 
-<p><sub>Independent local utility. Provider marks are used for internal user orientation and do not imply affiliation, sponsorship, approval, or endorsement.</sub></p>
+<p><sub>Independent local utility. Provider marks are used for user orientation and do not imply affiliation, sponsorship, approval, or endorsement.</sub></p>
 
-### **Fastest Start: Ask Your LLM**
+**A local migration toolkit for teams moving from Miro to Lucidchart.**
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <strong>Pipeline Script</strong><br />
+      Extracts Miro board data, translates it into Lucid-compatible packages, and preserves local replay artifacts.
+    </td>
+    <td align="center" width="33%">
+      <strong>Local Dashboard</strong><br />
+      Runs a localhost browser UI for setup, OAuth, board selection, generation, reports, upload, and retry workflows.
+    </td>
+    <td align="center" width="33%">
+      <strong>Agent Skill</strong><br />
+      Helps a desktop AI agent install, inspect, start, troubleshoot, and support the local tool without taking over the browser workflow.
+    </td>
+  </tr>
+</table>
+
+<p>
+  <img src="docs/assets/ui-capture.gif" alt="Miro to Lucidchart interactive pipeline UI" width="840" />
+</p>
+
+<p><sub>Interactive pipeline UI enables iterative processing, local archiving of both formats, and source-code-driven opportunities to reproduce and refine visual fidelity mismatches.</sub></p>
+
+<hr />
+
+### **Get Started Fast: Ask Your LLM**
 
 > Please find the latest downloadable `.skill` artifact for this skill from <https://github.com/bretthowell/miro-to-lucid/releases/latest>. Walk me through downloading and installing the `.skill` file.
 
@@ -35,7 +62,9 @@ When you are ready, use the skill with a **new** desktop AI agent session (e.g. 
 </div>
 
 ## Overview
-This project provides an automated, end-user middleware script for migrating boards from Miro to Lucidchart with high-fidelity retention. It bypasses lossy visual exports (like SVG) by directly extracting the structural object data from the Miro REST API, translating those objects into the Lucidchart data schema, and using the Lucid Standard Import API to recreate the board natively.
+This project is a local Miro-to-Lucidchart migration toolkit: a Python pipeline script, a localhost browser dashboard, and an agent skill for installation and support. It is designed for a single user on a Mac to extract Miro board structure through the Miro API, translate it into Lucid-compatible packages, review local reports, and optionally upload the result through Lucid's import API.
+
+It bypasses lossy visual exports (like SVG) by directly extracting the structural object data from the Miro REST API, translating those objects into the Lucidchart data schema, and using the Lucid Standard Import API to recreate the board natively.
 
 ## Quick Start
 
@@ -277,7 +306,7 @@ Interacts with the Lucid API and constructs the necessary `.lucid` archive.
 ## Source Metadata
 
 ```yaml
-source_version: "1.1.0-2026-05-21T00:11:16Z"
+source_version: "1.1.0-2026-05-21T02:20:22Z"
 current_published_release: "v1.0.0"
 release_page: "https://github.com/bretthowell/miro-to-lucid/releases/tag/v1.0.0"
 release_commit: "e71ec5ecb1d876bd2179658511ff774a546a5b7f"

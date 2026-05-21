@@ -46,6 +46,11 @@ Use this directory for engineering defects, edge cases, refactors, and code-qual
 - [BACKLOG-029](BACKLOG-029-staging-test-fixtures.md) - `SKILL.md` / `tests/` - coach-mode staging path is prose-only; extract to a helper script and add fixtures when the contract stabilizes
 - [BACKLOG-030](BACKLOG-030-server-already-running-ux.md) - `scripts/start_server.py:60-65` - "Server already responding" message is ambiguous for non-developers; clearer messaging + optional `--restart` flag (no auto port-shift)
 - [BACKLOG-031](BACKLOG-031-decouple-runtime-state-from-project-root.md) - `scripts/start_server.py`, `config.py`, `web/server.py` - runtime state (log, PID, .env, .migration-runs/) all live inside project_root; staged read-only sources break writes. RC4 hotfixed via chmod + defensive log-open; structural fix is to decouple `--state-dir` from `--project-root`
+- [BACKLOG-032](BACKLOG-032-mnt-data-download-vs-live-bridge.md) - `SKILL.md` coach-mode Option A - bridge probe doesn't distinguish live mounts (Cowork outputs) from download-artifact paths (OpenAI `/mnt/data`); add a user-confirmation step before staging on a non-Cowork hosted harness
+- [BACKLOG-033](BACKLOG-033-harness-tunnel-oauth.md) - `SKILL.md` coach mode - if a harness exposes a port-forward/preview tunnel that routes sandbox `localhost:8765` to the user's browser, OAuth callbacks still won't work because providers redirect to literal `localhost`; document the failure mode preemptively
+- [BACKLOG-034](BACKLOG-034-gh-service-account-misattribution.md) - `SKILL.md` `## Bug Reporting And Escalation` - auto-file path may file issues under a sandbox-preauthenticated service identity if `gh auth status` returns 0 for a non-user account; add a username sanity check before `gh issue create`
+- [BACKLOG-035](BACKLOG-035-agent-assisted-env-setup.md) - `SKILL.md` / `.env` setup - optional agent-assisted OAuth app credential writing would improve ergonomics but changes credential-transit risk; requires explicit consent and SECURITY.md refresh
+- [BACKLOG-036](BACKLOG-036-run-py-stop-status.md) - `run.py` / `scripts/stop_server.py` / `scripts/server_status.py` - add `run.py --stop` and `run.py --status` so users keep one remembered path for start, stop, and status
 
 ## Tracked in GitHub
 

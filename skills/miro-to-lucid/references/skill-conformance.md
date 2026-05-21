@@ -46,10 +46,18 @@ When the agent runs in a hosted sandbox (Cowork-style; see SKILL.md `## Executio
 The staging contract:
 
 - **Consent first.** Staging writes executable Python to the user's machine. Offer it through the harness's structured-choice tool as one of the next-step options, not as a silent side effect. This matches the trust posture of the rest of the skill — auditing-before-running gates the same way installing-before-running does.
+- **Probe the bridge before trusting it.** Test all four of mkdir + write + overwrite + delete on a nested probe path under the bridge mount. The result classifies the bridge:
+  - **All four succeed** → full read-write bridge. Stage with `cp -R` or equivalent.
+  - **Creates / writes / overwrites succeed; `rm` fails (`Operation not permitted`)** → `bindfs`-style restricted-write mount. This is what Anthropic Claude Cowork's outputs directory provides. Staging is still feasible but with operational quirks:
+    1. **Do not use `cp -R`.** It preserves source modes via metadata operations that fail on this mount type. Copy file-by-file via plain writes (read source bytes, write to destination) instead.
+    2. **Do not run `chmod -R`** on the destination — the mount rejects mode changes. Files written via plain writes get the user-writable owner mode that the mount preserves.
+    3. **Accept that some shutdown-time cleanups will not work.** The server attempts to delete its PID file on shutdown; that fails. The server starts and runs correctly; the user just gets a stale PID file. Mention this in the user-facing message so they aren't surprised.
+  - **Top-level creates only; nested writes fail, or any other operation set fails** → delivery-only mount (e.g., OpenAI hosted shell's `/mnt/data` writes are visible to the user only via download, not live). Do not stage; use the discovery fallback in SKILL.md's coach-mode Option B.
 - **Reconcile every time, not trust by presence.** Before overwriting a staged copy at the target path, compare `VERSION` and `BUILD-METADATA.json` between the in-sandbox source and the staged copy. If they match and there are no detected local modifications, reuse. If `VERSION` mismatches, re-stage. **If the staged copy shows local modifications**, do not clobber — surface and stop. This matches the existing `## Update Checks` "bundled distribution with local modifications" rule.
 - **Deterministic placement.** Place the staged copy under a known subfolder name (`miro-to-lucid-runtime/`) of a parent the user has either granted or that the harness exposes by default (Cowork's outputs mount). The path becomes a deterministic anchor; the user never has to `find` it.
+- **Hand the user the user-native path.** The path the harness shows you in the sandbox is **not** the path the user sees in their Mac filesystem. Cowork's sandbox writes to `/sessions/.../mnt/outputs/...` while the same folder surfaces on the user's Mac as `~/Library/Application Support/Claude/.../outputs/...`. Give the user the path their Terminal can `cd` into.
 
-When no write bridge is available (coach mode without bridge), the agent falls back to filesystem discovery on the user's side via a scoped `find` snippet. Both staging and discovery converge on the same anchor: a single absolute path to `run.py`.
+When the bridge fails the probe or doesn't exist (coach mode without bridge), the agent falls back to filesystem discovery on the user's side via a scoped `find` snippet that the user runs in their own Terminal. Both staging and discovery converge on the same anchor: a single absolute path to `run.py`.
 
 ## Archive directory prefix
 

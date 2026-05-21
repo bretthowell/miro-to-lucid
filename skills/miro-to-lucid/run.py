@@ -65,6 +65,16 @@ def install_runtime_deps(python: str) -> int:
     Idempotent — pip reports "Requirement already satisfied" and exits 0 when
     deps are present at any version. Never uses sudo. Never uses --upgrade.
 
+    **Why --user instead of a venv:** The skill's audience includes non-
+    developers for whom venv creation and activation is a real cliff. The
+    decision is deliberate: --user trades isolation for ergonomics. Users
+    who need stronger isolation (developers, security-conscious users, anyone
+    running other Python tools that pin specific versions) should use the
+    venv flow documented in main()'s install-failure message: create a venv,
+    install deps there, then re-run run.py with --python <venv-bin-python>
+    --skip-install. SKILL.md `## Starting The Server` "Across all three
+    modes" calls this trade-off out for the agent.
+
     PEP 668 auto-retry (macOS-specific): Modern macOS Python distributions
     (Homebrew 3.12+, Apple-shipped Python in newer Xcode CLT) enforce PEP 668
     and refuse `pip install` outside a venv with an
